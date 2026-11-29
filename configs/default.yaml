@@ -1,0 +1,67 @@
+# All hyperparameters and paths for the project. Paths are relative to the repo root.
+# NOTE: write floats with a decimal point (2.0e-5, not 2e-5); PyYAML reads "2e-5" as a string.
+
+seed: 0                       # split seed; every teammate must use the same value
+
+paths:
+  splits_dir: data/splits
+  aug_dir: data/aug
+  results_dir: results
+  figures_dir: figures
+  checkpoints_dir: checkpoints
+
+data:
+  hf_dataset: fancyzhx/ag_news
+  minority_labels: [2, 3]     # Business, Sci/Tech
+  majority_train_per_class: 2000
+  minority_train_per_class: 50
+  val_per_class: 200
+  pool_per_class: 1950
+  extra_sizes: [50, 150, 450, 950, 1950]   # n = extra examples per minority class
+
+train:
+  model_name: distilbert-base-uncased
+  epochs: 3
+  lr: 2.0e-5
+  batch_size: 32
+  eval_batch_size: 128
+  max_length: 128
+  weight_decay: 0.01
+  warmup_ratio: 0.0
+  fp16: true                  # only used when a CUDA GPU is available
+  seeds: [0, 1, 2]            # seeds used by scripts/run_ruler.sh
+
+generate:                     # Person B
+  model: Qwen/Qwen2.5-7B-Instruct
+  fallback_model: Qwen/Qwen2.5-1.5B-Instruct
+  modes: [zeroshot, fewshot]
+  n_fewshot_examples: 5
+  temperature: 1.0
+  top_p: 0.95
+  max_new_tokens: 128
+  max_model_len: 4096
+  gpu_memory_utilization: 0.90
+  oversample_factor: 1.5      # generate extra so filtering still leaves N per class
+  raw_dir: data/generated     # unfiltered generations go here before filtering
+
+augment:                      # Person C
+  eda:
+    alpha_sr: 0.1             # synonym replacement rate
+    alpha_ri: 0.1             # random insertion rate
+    alpha_rs: 0.1             # random swap rate
+    p_rd: 0.1                 # random deletion probability
+  backtranslate:
+    pivot_languages: [de, fr]
+    model_template: Helsinki-NLP/opus-mt-{src}-{tgt}
+    batch_size: 32
+    num_beams: 4
+
+quality:                      # Person C
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  near_dup_rouge_l: 0.6
+  prompt_copy_rouge_l: 0.8
+  self_rouge_sample_size: 500
+
+analysis:
+  metric: macro_f1            # or minority_f1

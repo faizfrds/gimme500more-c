@@ -1,0 +1,4 @@
+# Extra requirements for LLM generation (Person B only; needs a CUDA GPU).
+# Install on top of requirements.txt:  pip install -r requirements.txt -r requirements-gen.txt
+# vllm 0.6.4.post1 pins torch==2.5.1, matching requirements.txt.
+vllm==0.6.4.post1

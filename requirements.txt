@@ -1,0 +1,18 @@
+# Core requirements (everyone). Tested with Python 3.11.
+torch==2.5.1
+transformers==4.46.3
+accelerate==1.1.1
+datasets==3.1.0
+pyarrow==18.1.0
+scikit-learn==1.5.2
+pandas==2.2.3
+numpy==1.26.4
+pyyaml==6.0.2
+matplotlib==3.9.2
+rank-bm25==0.2.2
+rouge-score==0.1.2
+nlpaug==1.1.11
+nltk==3.9.1
+sentencepiece==0.2.0
+sacremoses==0.1.1
+pytest==8.3.3
