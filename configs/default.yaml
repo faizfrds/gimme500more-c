@@ -31,18 +31,22 @@ train:
   fp16: true                  # only used when a CUDA GPU is available
   seeds: [0, 1, 2]            # seeds used by scripts/run_ruler.sh
 
-generate:                     # Person B
-  model: Qwen/Qwen2.5-7B-Instruct
-  fallback_model: Qwen/Qwen2.5-1.5B-Instruct
+generate:                     # Person B (LLM generation via Ollama; no vLLM, no GPU server needed)
+  model: qwen3:8b             # any Ollama model name; the spec's Qwen2.5-7B-Instruct is "qwen2.5:7b-instruct"
+  fallback_model: llama3.2    # smaller/faster; use with --model llama3.2
+  ollama_host: http://localhost:11434
+  think: false                # qwen3 only: turn off thinking mode
   modes: [zeroshot, fewshot]
   n_fewshot_examples: 5
   temperature: 1.0
   top_p: 0.95
-  max_new_tokens: 128
-  max_model_len: 4096
-  gpu_memory_utilization: 0.90
-  oversample_factor: 1.5      # generate extra so filtering still leaves N per class
-  raw_dir: data/generated     # unfiltered generations go here before filtering
+  max_new_tokens: 200
+  request_timeout_sec: 300
+  max_retries: 3
+  attempts_factor: 1.5        # give up on a class after attempts_factor * N prompts (failures/duplicates)
+  min_words: 12
+  max_words: 120
+  raw_dir: data/generated     # every snippet is appended here as it is generated (resumable)
 
 augment:                      # Person C
   eda:

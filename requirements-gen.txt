@@ -1,4 +1,9 @@
-# Extra requirements for LLM generation (Person B only; needs a CUDA GPU).
-# Install on top of requirements.txt:  pip install -r requirements.txt -r requirements-gen.txt
-# vllm 0.6.4.post1 pins torch==2.5.1, matching requirements.txt.
-vllm==0.6.4.post1
+# LLM generation uses Ollama, which is NOT a pip package. Nothing to pip install here.
+#
+# Only the person running generation needs this:
+#   1. Install Ollama from https://ollama.com and start it (the app, or `ollama serve`).
+#   2. ollama pull qwen3:8b            # about 5 GB; the model configs/default.yaml uses
+#   3. python -m src.generate.generate --mode fewshot --per-class 500
+#
+# Everything else (requests, pandas) comes from requirements.txt.
+# No vLLM, no CUDA GPU needed.

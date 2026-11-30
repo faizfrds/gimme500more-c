@@ -7,19 +7,19 @@ LLM-written snippets), fine-tune DistilBERT, and compare test F1. The main resul
 
 ## Setup
 
-Python 3.11 is recommended (it is what vLLM supports).
+Python 3.11 is recommended.
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-# LLM generation only, on a CUDA machine:
-pip install -r requirements-gen.txt
+# LLM generation only: install Ollama (https://ollama.com), then
+ollama pull qwen3:8b            # nothing to pip install, and no vLLM / CUDA needed
 # EDA only (needs WordNet):
 python -m nltk.downloader wordnet omw-1.4
 ```
 
 AG News and `distilbert-base-uncased` download from Hugging Face on first use.
-`data/`, `results/`, `checkpoints/` and `.venv/` are git-ignored. Everyone regenerates
+`data/`, `results/`, `checkpoints/`, `share/`, `logs/` and `.venv/` are git-ignored. Everyone regenerates
 `data/` locally, and with the fixed seed the files are identical everywhere. Compare
 against these md5 sums (seed 0):
 
@@ -45,7 +45,8 @@ python -m src.data.real_topup                      # real_{50,150,450,950,1950}.
 python -m src.augment.oversample                   # oversample_{n}.csv
 python -m src.augment.eda                          # eda_{n}.csv           (TODO)
 python -m src.augment.backtranslate                # backtranslate_{n}.csv (TODO)
-python -m src.generate.generate --mode fewshot     # llm_fewshot_{n}.csv   (TODO)
+python -m src.generate.generate --mode fewshot     # llm_fewshot_{n}.csv   (needs Ollama running, see below)
+bash scripts/run_generation.sh                     # few-shot + zero-shot, PER_CLASS=500 by default, resumable
 
 # 3. Training -> results/{run_name}_s{seed}.json
 python -m src.train --extra none --seed 0 --run-name none
@@ -67,6 +68,25 @@ python -m pytest -s
 Use the aug file name as `--run-name` (`real_150`, `eda_450`, `llm_fewshot_1950`) and
 `none` for no extra data. The analysis scripts rely on this naming.
 
+## LLM-generated data
+
+Generation uses **Ollama** (not vLLM): install it from https://ollama.com, run `ollama pull qwen3:8b`,
+and nothing else needs installing. Only the person generating needs this. Everyone else just
+uses the finished files.
+
+- Model: `qwen3:8b` (config `generate.model`), temperature 1.0. Every snippet is saved the moment it is
+  made to `data/generated/llm_{mode}_raw.csv`, so a crash loses nothing and rerunning resumes.
+- Files: `data/aug/llm_fewshot_{n}.csv` and `data/aug/llm_zeroshot_{n}.csv` for **n = 50, 150, 450, 500**.
+  `n` is **per class**, so `llm_fewshot_500.csv` has 1,000 rows (500 Business + 500 Sci/Tech).
+  Files are nested: each smaller file is the first n rows per class of the larger ones.
+  Columns are `id,text,label,source` with `source` = `llm_fewshot` or `llm_zeroshot`.
+  (950 and 1950 are not available: generation only covers up to 500 per class so far.)
+- Sidecar files `data/aug/llm_{mode}_pool_meta.csv` with columns `id,label,req_idx,prompt_example_ids`:
+  `req_idx` is the prompt number that produced the snippet, and `prompt_example_ids` lists the real
+  `train.csv` ids shown in that few-shot prompt (empty for zero-shot). Use them to check for copies.
+  They are separate files so the aug CSVs keep the exact `id,text,label,source` format.
+- `data/` is not in git. The generated files are shared as `share/aug_llm.zip`; unzip into `data/aug/`.
+
 ## Who's doing what
 
 | Person | Area | Files |
@@ -85,9 +105,10 @@ src/utils.py               shared constants and helpers
 src/data/                  make_splits.py, real_topup.py
 src/train.py               fine-tuning + evaluation
 src/augment/               oversample.py, eda.py, backtranslate.py
-src/generate/              generate.py, prompts.py (vLLM)
+src/generate/              generate.py, prompts.py (Ollama)
 src/quality/               metrics.py, filters.py
 src/analysis/              exchange_rate.py, plot.py
 scripts/run_ruler.sh       runs the full ruler, then the plot
+scripts/run_generation.sh  overnight LLM generation (few-shot then zero-shot)
 tests/test_smoke.py        end-to-end smoke test
 ```

@@ -4,6 +4,9 @@
 /checkpoints/
 /.venv/
 /venv/
+/share/
+/logs/
+raw/
 
 # Python
 __pycache__/
