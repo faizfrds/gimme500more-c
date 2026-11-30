@@ -1,9 +1,9 @@
 # Generated data and outputs (regenerate with the scripts; see README)
-data/
-results/
-checkpoints/
-.venv/
-venv/
+/data/
+/results/
+/checkpoints/
+/.venv/
+/venv/
 
 # Python
 __pycache__/
