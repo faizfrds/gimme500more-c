@@ -85,7 +85,9 @@ uses the finished files.
   `req_idx` is the prompt number that produced the snippet, and `prompt_example_ids` lists the real
   `train.csv` ids shown in that few-shot prompt (empty for zero-shot). Use them to check for copies.
   They are separate files so the aug CSVs keep the exact `id,text,label,source` format.
-- `data/` is not in git. The generated files are shared as `share/aug_llm.zip`; unzip into `data/aug/`.
+- **These LLM data files are committed to git** (the rest of `data/` is not). After a `git pull` they appear in
+  `data/aug/`: `llm_{fewshot,zeroshot}_{50,150,450,500}.csv` and the two `llm_*_pool_meta.csv` sidecars.
+  `n` is per class; labels are 2 = Business and 3 = Sci/Tech.
 
 ## Who's doing what
 
