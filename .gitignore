@@ -1,6 +1,8 @@
-# Generated data and outputs (regenerate with the scripts; see README)
+# Generated data and outputs (regenerate with the scripts; see README).
+# The committed data/aug/llm_*.csv and llm_*_pool_meta.csv were added with `git add -f`; git keeps tracking them.
 /data/
 /results/
+/figures/
 /checkpoints/
 /.venv/
 /venv/

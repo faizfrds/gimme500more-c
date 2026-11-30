@@ -1,19 +1,21 @@
-# Core requirements (everyone). Tested with Python 3.11.
+# Everyone. Tested with Python 3.11.
 torch==2.5.1
 transformers==4.46.3
-accelerate==1.1.1
+accelerate==1.1.1        # needed by the HF Trainer
 datasets==3.1.0
-pyarrow==18.1.0
+pyarrow==18.1.0           # pinned: newer pyarrow needs NumPy 2
 scikit-learn==1.5.2
 pandas==2.2.3
 numpy==1.26.4
 pyyaml==6.0.2
 matplotlib==3.9.2
+requests==2.34.2          # Ollama client in src/generate
+pytest==8.3.3
+
+# Not imported yet: for Person C's stubs in src/augment and src/quality (see their docstrings)
 rank-bm25==0.2.2
 rouge-score==0.1.2
 nlpaug==1.1.11
 nltk==3.9.1
 sentencepiece==0.2.0
 sacremoses==0.1.1
-requests==2.34.2
-pytest==8.3.3

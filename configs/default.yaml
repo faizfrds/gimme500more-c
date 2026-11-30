@@ -31,12 +31,10 @@ train:
   fp16: true                  # only used when a CUDA GPU is available
   seeds: [0, 1, 2]            # seeds used by scripts/run_ruler.sh
 
-generate:                     # Person B (LLM generation via Ollama; no vLLM, no GPU server needed)
-  model: qwen3:8b             # any Ollama model name; the spec's Qwen2.5-7B-Instruct is "qwen2.5:7b-instruct"
-  fallback_model: llama3.2    # smaller/faster; use with --model llama3.2
+generate:                     # Person B: LLM generation via Ollama (only needed to regenerate data)
+  model: qwen3:8b             # Ollama model tag used for all committed LLM data
   ollama_host: http://localhost:11434
   think: false                # qwen3 only: turn off thinking mode
-  modes: [zeroshot, fewshot]
   n_fewshot_examples: 5
   temperature: 1.0
   top_p: 0.95
