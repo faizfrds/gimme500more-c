@@ -33,6 +33,13 @@ Each smaller file is the first n rows per class of the larger ones. Splits are s
 `data/splits/train.csv` has md5 `01dff6f45f9a55de568cd0224923371a`. Only the LLM files are committed;
 the rest of `data/`, plus `results/`, `figures/`, `logs/` and `share/`, are git-ignored.
 
+## Running the grid on a Colab GPU
+
+Open [colab/run_grid.ipynb](https://colab.research.google.com/github/faizfrds/gimme500more-c/blob/faiz/person-c-baselines-quality/colab/run_grid.ipynb),
+set a GPU runtime, choose `SEEDS`, and **Run all**. About 2-4 min per run on a T4; results go to Google Drive
+(`MyDrive/gimme500more_results`) as they finish, so a disconnect loses at most one run. The back-translation files are
+committed in `data/aug/` for this.
+
 ## Who owns what
 
 - **A (Aryan Vakil):** training and ruler: `src/data/`, `src/train.py`, `src/analysis/`, `scripts/run_ruler.sh`
