@@ -26,7 +26,8 @@ Tiny CPU test run: add `--max-train 200 --max-eval 200 --cpu`. Tests: `python -m
 | `llm_{fewshot,zeroshot}_pool_meta.csv` | the 500 rows | committed: `id,label,req_idx,prompt_example_ids` (real train ids shown in each few-shot prompt) |
 | `real_{n}.csv` | 50, 150, 450, 950, 1950 | `python -m src.data.real_topup` |
 | `oversample_{n}.csv` | 50, 150, 450, 950, 1950 | `python -m src.augment.oversample` |
-| `eda_{n}.csv`, `backtranslate_{n}.csv` | up to 1950 | C, in progress |
+| `eda_{n}.csv` | 50, 150, 450, 950, 1950 | `python -m src.augment.eda` (seconds) |
+| `backtranslate_{n}.csv` | 50, 150, 450, 950, 1950 | `python -m src.augment.backtranslate` (MarianMT en-de/fr; ~1 h on CPU, cached in `data/generated/`) |
 
 Each smaller file is the first n rows per class of the larger ones. Splits are seeded, so everyone's
 `data/splits/train.csv` has md5 `01dff6f45f9a55de568cd0224923371a`. Only the LLM files are committed;
@@ -50,6 +51,11 @@ Shared (tell the others before changing): `src/utils.py`, `configs/default.yaml`
   per_class, accuracy, confusion_matrix, val_macro_f1_per_epoch, wall_time_sec, git_commit.
   Use the aug file name (`real_150`, `llm_fewshot_450`) as `--run-name`, and `none` for no extra data.
 - **Analysis:** `python -m src.analysis.exchange_rate` and `python -m src.analysis.plot`; the full ruler is `bash scripts/run_ruler.sh`.
+  The whole poster grid (ruler, LLM, oversample, EDA, back-translation; resumable, refreshes the figures after each run) is `bash scripts/run_grid.sh` (`SEEDS="0 1 2"` for 3 seeds).
+- **Data quality (C):** `python -m src.quality.report --n 450` writes `results/quality/quality_summary_450.csv` and
+  `figures/quality_bm25.png` (BM25 / ROUGE-L closeness to the 50 seeds) and `figures/quality_diversity.png`
+  (self-ROUGE-L, distinct-2, label agreement with a TF-IDF judge trained on unused AG News rows).
+  Filters for generated data are in `src/quality/filters.py` (prompt copies, near-duplicates, off-topic).
 
 Hyperparameters and paths are in [configs/default.yaml](configs/default.yaml).
 
