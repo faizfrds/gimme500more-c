@@ -34,7 +34,7 @@ for seed in $SEEDS; do
     if [[ "$name" == none ]]; then extra=none; else extra="data/aug/${name}.csv"; fi
     if [[ "$extra" != none && ! -f "$extra" ]]; then echo "missing $extra, skipping for now"; continue; fi
     # share the CPU with back-translation if it is still running (avoids thread oversubscription)
-    if pgrep -f "src.augment.backtranslate" >/dev/null; then export OMP_NUM_THREADS=2; else export OMP_NUM_THREADS=$(nproc); fi
+    if pgrep -f "^python -m src.augment.backtranslate" >/dev/null; then export OMP_NUM_THREADS=2; else export OMP_NUM_THREADS=$(nproc); fi
     echo "=== $(date -u +%H:%M) $name seed $seed (threads $OMP_NUM_THREADS) ==="
     "$PY" -m src.train --extra "$extra" --seed "$seed" --run-name "$name" "$@" \
       > "logs/${name}_s${seed}.log" 2>&1 && tail -1 "logs/${name}_s${seed}.log" \
