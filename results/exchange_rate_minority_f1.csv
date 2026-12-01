@@ -1,0 +1,2 @@
+method,run_name,n_extra_per_class,n_seeds,metric_mean,metric_std,status,n_star,exchange_rate,ruler_min,ruler_max
+llm_fewshot,llm_fewshot_50,50.0,1,0.750983539483209,,ok,95.74181827534578,0.9148363655069156,0.6212017514295122,0.878188420807037
