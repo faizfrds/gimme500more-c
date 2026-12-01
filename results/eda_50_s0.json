@@ -1,0 +1,109 @@
+{
+  "run_name": "eda_50",
+  "seed": 0,
+  "extra_file": "data/aug/eda_50.csv",
+  "n_extra_per_class": 50.0,
+  "n_extra_by_class": {
+    "Business": 50,
+    "Sci/Tech": 50
+  },
+  "n_train_total": 4200,
+  "n_train_by_class": {
+    "World": 2000,
+    "Sports": 2000,
+    "Business": 100,
+    "Sci/Tech": 100
+  },
+  "macro_f1": 0.7945737007319941,
+  "minority_f1": 0.7206647075893676,
+  "accuracy": 0.800921052631579,
+  "per_class": {
+    "World": {
+      "f1": 0.7758400680561464,
+      "precision": 0.6509635974304069,
+      "recall": 0.96,
+      "support": 1900
+    },
+    "Sports": {
+      "f1": 0.9611253196930947,
+      "precision": 0.9348258706467661,
+      "recall": 0.9889473684210527,
+      "support": 1900
+    },
+    "Business": {
+      "f1": 0.6784544859201048,
+      "precision": 0.8977469670710572,
+      "recall": 0.5452631578947369,
+      "support": 1900
+    },
+    "Sci/Tech": {
+      "f1": 0.7628749292586304,
+      "precision": 0.824969400244798,
+      "recall": 0.7094736842105264,
+      "support": 1900
+    }
+  },
+  "confusion_matrix": [
+    [
+      1824,
+      50,
+      18,
+      8
+    ],
+    [
+      21,
+      1879,
+      0,
+      0
+    ],
+    [
+      544,
+      42,
+      1036,
+      278
+    ],
+    [
+      413,
+      39,
+      100,
+      1348
+    ]
+  ],
+  "confusion_matrix_labels": [
+    "World",
+    "Sports",
+    "Business",
+    "Sci/Tech"
+  ],
+  "val_macro_f1_per_epoch": [
+    0.6658753090873956,
+    0.702107038660744,
+    0.7977372746352156
+  ],
+  "best_epoch": 3,
+  "best_val_macro_f1": 0.7977372746352156,
+  "n_val": 800,
+  "n_test": 7600,
+  "max_train": null,
+  "max_eval": null,
+  "device": "cpu",
+  "train_config": {
+    "model_name": "distilbert-base-uncased",
+    "epochs": 3,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "eval_batch_size": 128,
+    "max_length": 128,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.0,
+    "fp16": true,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "wall_time_sec": 865.2544627189636,
+  "git_commit": "d8cab545297520eb1ed26cc9630423285e1796fe",
+  "finished_at": "2026-12-01T22:23:44+00:00"
+}
