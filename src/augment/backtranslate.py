@@ -46,7 +46,7 @@ def _translate(texts, tok, model, device, batch_size, n_ret=1, sample=False, num
     for i in range(0, len(texts), batch_size):
         enc = tok(texts[i:i + batch_size], return_tensors="pt", padding=True, truncation=True,
                   max_length=256).to(device)
-        kw = (dict(do_sample=True, top_p=TOP_P, top_k=0, num_return_sequences=n_ret) if sample
+        kw = (dict(do_sample=True, num_beams=1, top_p=TOP_P, top_k=0, num_return_sequences=n_ret) if sample
               else dict(num_beams=num_beams, num_return_sequences=n_ret))
         gen = model.generate(**enc, max_new_tokens=256, **kw)
         out.extend(tok.batch_decode(gen, skip_special_tokens=True))
