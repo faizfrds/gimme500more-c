@@ -75,7 +75,13 @@ def plot_ruler(df, out_dir, name: str = "ruler"):
         ax.set_xscale("log")
         ticks = sorted(set(df.loc[df["n_extra_per_class"] > 0, "n_extra_per_class"]))
         if ticks:
-            ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
+            # label a tick only if it is not crowded by the previous labelled one (e.g. 450 vs 500)
+            labels, last = [], None
+            for t in ticks:
+                show = last is None or t / last > 1.25
+                labels.append(f"{t:g}" if show else "")
+                last = t if show else last
+            ax.set_xticks(ticks, labels)
             ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         ax.set_xlabel("Extra examples per minority class (log scale)")
         ax.set_ylabel(ylabel)
