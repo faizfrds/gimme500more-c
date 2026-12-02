@@ -1,7 +1,6 @@
 # Poster results summary (in progress)
 
-Status: 19 of 29 runs, **1 seed (seed 0)**, DistilBERT on CPU, 3 epochs. Still to come: EDA and back-translation
-at 450, LLM at 500, and oversampling / EDA / back-translation at 950 and 1,950. 3 seeds are planned after Dec 2.
+Status: 20 of 29 runs, **1 seed (seed 0)**, DistilBERT on CPU, 3 epochs. Still to come: LLM at 500, and oversampling / EDA / back-translation at 950 and 1,950. 3 seeds are planned after Dec 2.
 Numbers come from `results/*.json`, `results/exchange_rate_macro_f1.csv` and `results/quality/quality_summary_450.csv`.
 
 ## 1. Test macro-F1
@@ -13,7 +12,7 @@ Business and Sci/Tech start with 50 real training examples each; every column ad
 | 0 (baseline) | 0.725 | | | | | |
 | 50 | 0.821 | 0.813 | 0.806 | 0.801 | 0.801 | 0.795 |
 | 150 | 0.862 | 0.838 | 0.839 | 0.818 | 0.804 | 0.799 |
-| 450 | 0.895 | 0.839 | 0.831 | running | 0.800 | running |
+| 450 | 0.895 | 0.839 | 0.831 | 0.820 | 0.800 | 0.790 |
 | 950 | 0.903 | | | | | |
 | 1,950 | 0.907 | | | | | |
 
@@ -26,7 +25,7 @@ gives the same test macro-F1, interpolated on a log scale.
 |---|---|---|---|---|---|
 | 50 | 0.89 | 0.80 | 0.73 | 0.73 | 0.65 |
 | 150 | 0.56 | 0.57 | 0.32 | 0.26 | 0.24 |
-| 450 | 0.19 | 0.15 | | 0.08 | |
+| 450 | 0.19 | 0.15 | 0.11 | 0.08 | 0.07 |
 
 ## 3. Data quality (n = 450 per class)
 
@@ -56,7 +55,9 @@ none of our splits. Test leakage (ROUGE-L of 0.8 or more to a test text) is 0-1%
 5. **The likely cause of the LLM plateau is low diversity.** LLM text is as novel as real text and correctly
    labeled, but repetitive (distinct-2 of 0.43-0.49 vs. 0.74).
 6. **Few-shot vs. zero-shot hardly matters:** within one F1 point at every size.
-7. **Imbalance costs recall, not precision.** Baseline Business recall is 0.42 at precision 0.86; extra data mostly
+7. **Near-copy augmentation can hurt at scale.** EDA drops from 0.799 (150) to 0.790 (450) and its validation
+   F1 falls every epoch at 450 (overfitting to scrambled copies of the same 50 seeds).
+8. **Imbalance costs recall, not precision.** Baseline Business recall is 0.42 at precision 0.86; extra data mostly
    fixes recall.
 
 Caveats: one seed (gaps under about 1 F1 point may be noise); 3 epochs (validation F1 was sometimes still rising);
