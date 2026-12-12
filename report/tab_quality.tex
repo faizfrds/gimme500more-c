@@ -1,18 +1,18 @@
 \begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\caption{\textbf{Data quality} of 450 extra examples per rare class (mean of the two classes). Copy: mean ROUGE-L to the row's own prompt examples (few-shot), its own source (oversample/EDA/back-transl.) or the nearest of the 50 seeds (real, zero-shot). Self-R: mean pairwise ROUGE-L (lower = more diverse). Dist-2: distinct bigrams. BM25: best match among all other real train+pool text. Cov.: gain in validation-snippet coverage over the 50 seeds alone. Words: mean length.}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{\textbf{Data quality} of 450 extra examples per rare class (mean of the two classes). Copy: mean ROUGE-L to the row's own prompt examples (few-shot), its own source (oversample/EDA/back-transl.) or the nearest of the 50 seeds (real, zero-shot). Self-R: mean pairwise ROUGE-L (lower = more diverse). Dist-2: distinct bigrams. BM25: best match among all other real train+pool text. Cov.: gain in validation-snippet coverage over the 50 seeds alone. Agree: share labeled as intended by a TF-IDF judge trained on AG News rows outside all splits. Words: mean length.}
 \label{tab:quality}
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Extra data & Copy & Self-R$\downarrow$ & Dist-2$\uparrow$ & BM25 & Cov.$\uparrow$ & Words \\
+Extra data & Copy & Self-R$\downarrow$ & Dist-2$\uparrow$ & BM25 & Cov.$\uparrow$ & Agree & Words \\
 \midrule
-real & 0.17 & 0.076 & 0.77 & 62 & 19.5 & 37 \\
-oversample & 1.00 & 0.088 & 0.10 & 63 & 1.3 & 38 \\
-EDA & 0.92 & 0.082 & 0.27 & 183 & 4.2 & 39 \\
-back-transl. & -- & -- & -- & -- & -- & -- \\
-LLM zero-shot & 0.15 & 0.117 & 0.45 & 45 & 11.4 & 33 \\
-LLM few-shot & 0.11 & 0.108 & 0.51 & 46 & 12.4 & 33 \\
+real & 0.17 & 0.076 & 0.77 & 62 & 19.5 & 0.90 & 37 \\
+oversample & 1.00 & 0.088 & 0.10 & 63 & 1.3 & 0.85 & 38 \\
+EDA & 0.92 & 0.082 & 0.27 & 183 & 4.2 & 0.85 & 39 \\
+back-transl. & -- & -- & -- & -- & -- & -- & -- \\
+LLM zero-shot & 0.15 & 0.117 & 0.45 & 45 & 11.4 & 0.95 & 33 \\
+LLM few-shot & 0.11 & 0.108 & 0.51 & 46 & 12.4 & 0.94 & 33 \\
 \bottomrule
 \end{tabular}
 \end{table}

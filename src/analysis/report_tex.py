@@ -56,33 +56,31 @@ def f1(res, run):
 def tab_probe():
     D, B, T = load_dir("results_distilbert"), load_dir("results_distilbert_bal"), load_dir("results_tfidf")
     RD, RB, RT = ruler_for(D), ruler_for(B), ruler_for(T)
-    L = [r"""\begin{table*}[t]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\caption{\textbf{Probe classifiers}, all methods: test macro-F1 and exchange rate (rate) at $n$ extra examples per rare class. ``bal.'': the frozen DistilBERT probe with balanced class weights (its own ruler). Real rows give the ruler; $<$0: worse than no extra data.}
+    L = [r"""\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Probe classifiers}: test macro-F1 and exchange rate at $n$ extra examples per rare class. ``bal.'': frozen DistilBERT probe with balanced class weights. Full grid in the released results.}
 \label{tab:probe}
-\begin{tabular}{@{}lr cc cc cc@{}}
+\begin{tabular}{@{}lr cc c cc@{}}
 \toprule
-& & \multicolumn{2}{c}{DistilBERT probe} & \multicolumn{2}{c}{\quad bal.} & \multicolumn{2}{c}{TF-IDF probe} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Extra data & $n$ & F1 & rate & F1 & rate & F1 & rate \\
+& & \multicolumn{2}{c}{DistilBERT} & bal. & \multicolumn{2}{c}{TF-IDF} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
+Extra data & $n$ & F1 & rate & F1 & F1 & rate \\
 \midrule"""]
-    L.append(f"none & 0 & {f1(D,'none')} & -- & {f1(B,'none')} & -- & {f1(T,'none')} & -- \\\\")
-    for n in (50, 150, 450, 1950):
+    L.append(f"none & 0 & {f1(D,'none')} & -- & {f1(B,'none')} & {f1(T,'none')} & -- \\\\")
+    for n in (50, 450, 1950):
         r = f"real_{n}"
-        L.append(f"real & {n} & {f1(D,r)} & (1) & {f1(B,r)} & (1) & {f1(T,r)} & (1) \\\\")
-    for meth, lab, sizes in [("oversample", "oversample", (50, 150, 450, 1950)), ("eda", "EDA", (50, 150, 450, 1950)),
-                             ("backtranslate", "back-transl.", (50, 150, 450)),
-                             ("llm_zeroshot", "LLM zero-shot", (50, 150, 450, 500)),
-                             ("llm_fewshot", "LLM few-shot", (50, 150, 450, 500))]:
+        L.append(f"real & {n} & {f1(D,r)} & (1) & {f1(B,r)} & {f1(T,r)} & (1) \\\\")
+    for meth, lab in [("oversample", "oversample"), ("eda", "EDA"), ("backtranslate", "back-transl."),
+                      ("llm_zeroshot", "LLM zero-shot"), ("llm_fewshot", "LLM few-shot")]:
         L.append(r"\midrule")
-        for n in sizes:
+        for n in (50, 450):
             r = f"{meth}_{n}"
-            L.append(f"{lab} & {n} & {f1(D,r)} & {fmt_rate(rate(D,RD,r))} & {f1(B,r)} & {fmt_rate(rate(B,RB,r))} & "
+            L.append(f"{lab} & {n} & {f1(D,r)} & {fmt_rate(rate(D,RD,r))} & {f1(B,r)} & "
                      f"{f1(T,r)} & {fmt_rate(rate(T,RT,r))} \\\\")
     L.append(r"""\bottomrule
 \end{tabular}
-\end{table*}""")
+\end{table}""")
     (REP / "tab_probe.tex").write_text("\n".join(L) + "\n")
     return D, B, T, RD, RB, RT
 
@@ -90,25 +88,27 @@ Extra data & $n$ & F1 & rate & F1 & rate & F1 & rate \\
 def tab_quality():
     q = pd.read_csv(REPO_ROOT / "results_quality" / "quality.csv")
     g = q.groupby("method").mean(numeric_only=True)
+    team = pd.read_csv(REPO_ROOT / "results" / "quality" / "quality_summary_450.csv").set_index("method")
+    agree = {f"{m}_450": team.loc[m, "label_agreement"] for m in team.index}
     order = [("real_450", "real"), ("oversample_450", "oversample"), ("eda_450", "EDA"),
              ("backtranslate_450", "back-transl."), ("llm_zeroshot_450", "LLM zero-shot"),
              ("llm_fewshot_450", "LLM few-shot")]
     L = [r"""\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\caption{\textbf{Data quality} of 450 extra examples per rare class (mean of the two classes). Copy: mean ROUGE-L to the row's own prompt examples (few-shot), its own source (oversample/EDA/back-transl.) or the nearest of the 50 seeds (real, zero-shot). Self-R: mean pairwise ROUGE-L (lower = more diverse). Dist-2: distinct bigrams. BM25: best match among all other real train+pool text. Cov.: gain in validation-snippet coverage over the 50 seeds alone. Words: mean length.}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{\textbf{Data quality} of 450 extra examples per rare class (mean of the two classes). Copy: mean ROUGE-L to the row's own prompt examples (few-shot), its own source (oversample/EDA/back-transl.) or the nearest of the 50 seeds (real, zero-shot). Self-R: mean pairwise ROUGE-L (lower = more diverse). Dist-2: distinct bigrams. BM25: best match among all other real train+pool text. Cov.: gain in validation-snippet coverage over the 50 seeds alone. Agree: share labeled as intended by a TF-IDF judge trained on AG News rows outside all splits. Words: mean length.}
 \label{tab:quality}
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Extra data & Copy & Self-R$\downarrow$ & Dist-2$\uparrow$ & BM25 & Cov.$\uparrow$ & Words \\
+Extra data & Copy & Self-R$\downarrow$ & Dist-2$\uparrow$ & BM25 & Cov.$\uparrow$ & Agree & Words \\
 \midrule"""]
     for m, lab in order:
         if m not in g.index:
-            L.append(f"{lab} & -- & -- & -- & -- & -- & -- \\\\")
+            L.append(f"{lab} & -- & -- & -- & -- & -- & -- & -- \\\\")
             continue
         r = g.loc[m]
         L.append(f"{lab} & {r.copy_rougeL:.2f} & {r.self_rougeL:.3f} & {r.distinct2:.2f} & {r.bm25_real:.0f} & "
-                 f"{r.coverage_gain:.1f} & {r.avg_words:.0f} \\\\")
+                 f"{r.coverage_gain:.1f} & {agree.get(m, float('nan')):.2f} & {r.avg_words:.0f} \\\\")
     L.append(r"""\bottomrule
 \end{tabular}
 \end{table}""")
@@ -161,6 +161,7 @@ def numbers(D, B, T, RD, RB, RT):
     s += m("balllm", f"{100*min(llm):+.1f} to {100*max(llm):+.1f} points" if llm else "--")
     s += m("balreal", f"{100*(B['real_450']['macro_f1']-B['none']['macro_f1']):+.1f} points at $n{{=}}450$"
            if "real_450" in B and "none" in B else "--")
+    s += m("tfidfnone", f1(T, "none"))
     s += m("tfidffs", fmt_rate(rate(T, RT, "llm_fewshot_450")))
     s += m("tfidfzs", fmt_rate(rate(T, RT, "llm_zeroshot_450")))
     s += m("tfidfeda", fmt_rate(rate(T, RT, "eda_450")))
@@ -178,6 +179,34 @@ def main():
     tab_quality()
     tab_filter(D, T, RD, RT)
     numbers(D, B, T, RD, RB, RT)
+    tab_ft0()
+
+
+def tab_ft0():
+    """Seed-0 fine-tuned grid: every method at n = 50, 150, 450 (macro-F1 and exchange rate)."""
+    G = load_dir("results")
+    R = ruler_for(G)
+    L = [r"""\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.2pt}
+\caption{\textbf{All methods under fine-tuning} (seed 0, CPU grid; its own ruler: none 0.725, real +50/150/450: 0.821/0.862/0.895). Macro-F1 and exchange rate at $n$ extra examples per rare class. $\Delta_\text{os}$: macro-F1 points above oversampling at the same $n$.}
+\label{tab:ft0}
+\begin{tabular}{@{}l ccc ccc c@{}}
+\toprule
+& \multicolumn{3}{c}{Macro-F1} & \multicolumn{3}{c}{Exchange rate} & $\Delta_\text{os}$ \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-8}
+Extra data & 50 & 150 & 450 & 50 & 150 & 450 & 450 \\
+\midrule"""]
+    for meth, lab in [("oversample", "oversample"), ("eda", "EDA"), ("backtranslate", "back-transl."),
+                      ("llm_zeroshot", "LLM zero-shot"), ("llm_fewshot", "LLM few-shot")]:
+        f = [f1(G, f"{meth}_{n}") for n in (50, 150, 450)]
+        r = [fmt_rate(rate(G, R, f"{meth}_{n}")) for n in (50, 150, 450)]
+        d = 100 * (G[f"{meth}_450"]["macro_f1"] - G["oversample_450"]["macro_f1"])
+        L.append(f"{lab} & {' & '.join(f)} & {' & '.join(r)} & {d:+.1f} \\\\")
+    L.append(r"""\bottomrule
+\end{tabular}
+\end{table}""")
+    (REP / "tab_ft0.tex").write_text("\n".join(L) + "\n")
 
 
 if __name__ == "__main__":
