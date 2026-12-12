@@ -34,3 +34,5 @@ report/*.blg
 report/*.log
 report/*.out
 report/*.brf
+report/*.fdb_latexmk
+report/*.fls
