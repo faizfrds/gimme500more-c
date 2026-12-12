@@ -36,3 +36,4 @@ report/*.out
 report/*.brf
 report/*.fdb_latexmk
 report/*.fls
+report/report_latex.zip
