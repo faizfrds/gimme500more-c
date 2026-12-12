@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.quality.filters import drop_near_duplicates, drop_off_topic, drop_prompt_copies, tfidf_classifier
+from src.quality.filters import default_topic_classifier, drop_near_duplicates, drop_off_topic, drop_prompt_copies
 from src.utils import REPO_ROOT, load_config, read_split_csv, resolve, write_aug_csv
 
 
@@ -27,7 +27,7 @@ def main():
     train, pool = read_split_csv(sd / "train.csv"), read_split_csv(sd / "pool.csv")
     ref = dict(zip(train["id"], train["text"]))
     both = pd.concat([train, pool])
-    clf = tfidf_classifier(both["text"].tolist(), both["label"].tolist())
+    clf = default_topic_classifier(both["text"].tolist(), both["label"].tolist())
     out_dir = aug / "filtered"
     out_dir.mkdir(exist_ok=True)
     counts = []

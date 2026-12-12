@@ -1,6 +1,6 @@
 """Data-quality statistics for every extra-data source (RQ2).
 
-Usage: python -m src.quality.report  ->  results_quality/quality.csv
+Usage: python -m src.quality.coverage  ->  results_quality/quality.csv (complements src.quality.report)
 
 Per method at n=450 per class (LLM also at 500), per minority class:
 * copy_rougeL   mean max ROUGE-L of a few-shot generation to its own 5 prompt examples
