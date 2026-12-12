@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\caption{\textbf{Filter ablation} on the 500-per-class LLM sets: test macro-F1 of the filtered set (filt.) vs.\ a size-matched random subset of the unfiltered set (ctl.). Kept: examples per class (Business/Sci-Tech). The prompt-copy filter removed nothing. Typical 95\% bootstrap half-width: \cihw.}
+\label{tab:filter}
+\begin{tabular}{@{}llc cc cc@{}}
+\toprule
+& & & \multicolumn{2}{c}{DistilBERT probe} & \multicolumn{2}{c}{TF-IDF probe} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Mode & Filter & Kept & filt. & ctl. & filt. & ctl. \\
+\midrule
+zero-shot & none & 500/500 & 0.756 & & -- & \\
+ & near-dup & 417/404 & 0.755 & 0.749 & -- & -- \\
+ & off-topic & 449/472 & 0.742 & 0.745 & -- & -- \\
+ & all & 369/382 & 0.738 & 0.751 & -- & -- \\
+\midrule
+few-shot & none & 500/500 & 0.756 & & -- & \\
+ & near-dup & 467/435 & 0.754 & 0.756 & -- & -- \\
+ & off-topic & 435/461 & 0.756 & 0.751 & -- & -- \\
+ & all & 407/398 & 0.751 & 0.753 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

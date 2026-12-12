@@ -1,0 +1,39 @@
+% CS682 final project report (CVPR template)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{cvpr}
+\input{preamble}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\usepackage[capitalize]{cleveref}
+
+\def\confName{COMPSCI682@UMass}
+\def\confYear{2026}
+
+\title{How Much Is a Synthetic Example Worth?\\Measuring the Exchange Rate of LLM-Generated Data for Rare Classes}
+
+\author{Mykaala Kajan \and Aryan Vakil \and Faiz Firdaus\\
+University of Massachusetts Amherst}
+
+\input{numbers}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+LLM-written training data is usually evaluated by the accuracy points it adds, which does not tell a practitioner whether to pay annotators or run a generator. We instead measure an \emph{exchange rate}: how many real labeled examples one LLM-generated example is worth. On AG News we starve two of four topics (Business and Sci/Tech) to 50 training examples and build a ``ruler'' by adding 50--1{,}950 genuine examples per class. We then generate up to 500 examples per class with Qwen3-8B, in zero-shot and few-shot prompting modes, and map each augmented model's score onto the ruler. For fine-tuned DistilBERT (3 seeds), the first 50 few-shot generations per class are worth about 0.85 real examples each, but the rate falls to about 0.2 at 450--500 generations. At that point the extra data recovers only 62\% of the gain that the same number of real examples would give. Showing the LLM real examples helps modestly at larger budgets (0.18--0.21 vs.\ 0.11--0.15). Much of any method's first gain is plain class rebalancing: oversampling alone is worth 0.73 at 50 per class but stays flat. Beyond that, LLM data is the best substitute among those tested, 3--4 points above oversampling and EDA and 1--2 above back-translation at 450 per class. With frozen encoders, LLM data is worth far less, and class weighting gives most of its benefit for free. Generated text rarely copies its prompts, but it is markedly more repetitive than real text (distinct-2 0.44--0.51 vs.\ 0.74--0.81), uses stock phrasing, and adds only about 60\% of the new validation-relevant content that real data adds. Removing near-duplicates and off-topic generations changes the rate only slightly once compared with a size-matched random subset. Synthetic data is a useful first step for a starved class, but it is not a substitute for labeling.
+\end{abstract}
+
+\input{sec_front}
+\input{sec_data_method}
+\input{sec_results}
+\input{sec_end}
+
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{main}
+}
+
+\end{document}

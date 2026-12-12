@@ -124,3 +124,9 @@ def distinct_n(texts: list[str], n: int = 2) -> float:
         total += len(grams)
         uniq.update(grams)
     return len(uniq) / total if total else float("nan")
+
+
+def rouge_l(a: str, b: str) -> float:
+    """ROUGE-L F-measure between two texts (same tokenization as ``rouge_l_to_refs``)."""
+    ta, tb = _rouge_tokens([a, b])
+    return _lcs_f(ta, tb)

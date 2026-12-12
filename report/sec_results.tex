@@ -1,0 +1,88 @@
+%RESULTS
+\section{Results and Analysis}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_ruler.pdf}
+\caption{\textbf{The ruler and the LLM curves} (fine-tuned DistilBERT, mean $\pm$ s.d.\ over 3 seeds). The black curve adds genuine Business/Sci-Tech examples; the dashed curves add LLM generations instead. The red arrow shows how the exchange rate is read: 450 few-shot generations per class (at $x{=}500$) score as well as $n^\ast\!\approx\!129$ real examples, \ie 79 extra real ones, a rate of $79/450 = 0.18$.}
+\label{fig:ruler}
+\end{figure}
+
+\input{tab_ft}
+
+\subsection{RQ1: the exchange rate under fine-tuning}
+\label{sec:rq1}
+
+\Cref{fig:ruler} and \cref{tab:ft} give the main result. With only 50 real examples per rare class, fine-tuned DistilBERT reaches 0.732 macro-F1. It recalls only 44\% of Business and 57\% of Sci/Tech test snippets, and most of the misses are labeled World (811 and 657 of 1{,}900). The ruler is monotone and strongly concave. The first 50 extra real examples add 8.6 points, and going from 1{,}000 to 2{,}000 adds only 0.7.
+
+\textbf{LLM data helps a lot at first.} Adding just 50 generations per class raises macro-F1 to 0.809 (few-shot) and 0.801 (zero-shot). That recovers 89\% and 80\% of the gain from 50 real examples, an exchange rate of 0.85 and 0.74. The three seeds overlap with the real-data point: one few-shot seed has a rate above 1.
+
+\textbf{The rate then falls quickly.} At 450 per class, few-shot data reaches 0.833, the level of about 79 extra real examples: a rate of 0.18 (per-seed 0.17--0.20). Zero-shot data is at 0.11 (0.09--0.14). At 500 per class, the rates are 0.21 and 0.15. Put differently, 450 generated examples per class give only 62\% (few-shot) and 52\% (zero-shot) of the improvement that 450 real examples give. The best LLM condition (0.844) is still below the model with just 150 extra real examples (0.858).
+
+\textbf{Two reasons for the decline.} Part of it is mechanical: on a concave ruler, any source whose gain grows more slowly than real data's sees its rate fall. But the LLM curves are also flatter in absolute terms. Going from 50 to 500 generations adds 3.5 (few-shot) and 2.9 (zero-shot) points, against 7.6 for 50 to 450 real examples. The marginal exchange rate of generations 51--500 is only $(157-93)/450 \approx 0.14$ for few-shot. The zero-shot curve is not even monotone: 450 scores below 150. With 3 seeds, the 1--2 point differences between neighbouring LLM sizes are within noise (s.d.\ up to 0.017).
+
+\textbf{Which errors are fixed.} Real data mainly fixes the confusion of rare classes with World. Business$\rightarrow$World errors fall from 811 to 141 at $n{=}450$. LLM data fixes this only partly (382 few-shot, 487 zero-shot). In contrast, the Business$\leftrightarrow$Sci/Tech confusion barely changes with \emph{any} extra data. It stays at about 310--360 errors from no augmentation to 2{,}000 real examples, which suggests this boundary is genuinely ambiguous in the AG News labels. Precision on the rare classes is high throughout (0.83--0.92); the bottleneck is recall, and generated data raises it less than real data.
+
+\subsection{RQ1: LLM data vs.\ classic augmentation}
+\label{sec:baselines}
+
+\input{tab_ft0}
+
+\Cref{tab:ft0} places the classic baselines on the same scale, using the complete seed-0 fine-tuning grid (29 runs, including the ruler and LLM conditions; seed-0 numbers differ from the 3-seed means by up to 1.5 points).
+
+\textbf{Most of the first gain is rebalancing.} Plain oversampling, which adds no new information at all, already lifts macro-F1 from 0.725 to 0.801 at $n{=}50$ (rate 0.73), and then stays flat. EDA behaves the same and is slightly worse. Telling the classifier that the rare classes are common is therefore worth a lot on its own. The informative comparison is the gain \emph{beyond} oversampling.
+
+\textbf{LLM data is the best substitute.} At $n{=}150$ and $450$, both LLM modes beat every classic baseline: by 3.2--3.9 points over oversampling and 1.1--1.9 points over back-translation at $n{=}450$. Their exchange rates (0.56--0.57 at 150, 0.15--0.19 at 450) are about twice those of oversampling and EDA (0.24--0.26 and 0.07--0.08). Back-translation, which paraphrases real examples, sits in between (+2.1 points over oversampling). The ranking follows how much \emph{new} content each method can introduce: none for oversampling, a few synonyms for EDA, paraphrases for back-translation, and new events and entities for the LLM.
+
+\textbf{Near-copies overfit at scale.} At 950 and 1{,}950 extra examples per class, every classic method reaches its best validation score after the first epoch and then degrades: each of the 50 seeds is seen 19--39 times per epoch. EDA and back-translation at 1{,}950 fall back to 0.78--0.79 macro-F1. These large-$n$ points reflect the fixed 3-epoch schedule more than the data, so we do not compare them.
+
+\subsection{Does the classifier matter? The class-prior effect}
+\label{sec:prior}
+
+\input{tab_probe}
+
+\Cref{tab:probe} and \cref{fig:rates} repeat the experiment with the two cheaper probes.
+
+\textbf{With frozen features, LLM data is worth much less.} The frozen DistilBERT probe has a similar baseline (0.716) and ruler (0.897 at 2{,}000 real). But 450 LLM generations raise it by only 2.5--3.7 points, an exchange rate of 0.04--0.07. Fine-tuning lets the encoder learn from the \emph{content} of the generated text, so the value of synthetic data depends strongly on the learner: the rate is about $3\times$ lower for the frozen probe at the same $n$ (0.29--0.30 at $n{=}50$, 0.04--0.07 at $n{=}450$).
+
+\textbf{The prior effect dominates frozen features.} In the frozen probe, simply duplicating the 50 real examples (oversampling) beats LLM data at every $n$, and editing them with EDA does from $n{=}150$ on. Oversampling to 450 per class reaches 0.789 (rate 0.16), against 0.741--0.753 for LLM data. Both oversampling and LLM data tell the classifier that rare classes are common, which moves the decision boundary away from World. To isolate this, we re-ran the probe with balanced class weights and no extra data. That alone raises macro-F1 from 0.716 to \textbf{\balnone}, more than any LLM set adds to the unweighted probe. Once the prior is corrected, LLM data adds \balllm\ (\cref{tab:probe}, ``bal.''), while real data still adds \balreal. For linear classifiers on frozen features, generated text adds little beyond what re-weighting gives for free.
+
+\textbf{Without pre-training, any new words help.} The TF-IDF probe starts much lower (\tfidfnone\ macro-F1; rare-class recall below 5\%), because 50 examples cover few of the rare classes' words. Here LLM data is clearly better than the baselines that only recombine the 50 real examples: at $n{=}450$ its rate is \tfidffs\ (few-shot) vs.\ \tfidfbt\ for back-translation, \tfidfeda\ for EDA and \tfidfos\ for oversampling. Generated snippets introduce new company names and topical vocabulary that EDA and oversampling cannot.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_rates.pdf}
+\caption{\textbf{Exchange rate} (real examples per extra example, macro-F1) vs.\ the number of extra examples per rare class, for each classifier. The rates fall with $n$ for every method. Their level depends strongly on the classifier, and so does the ranking of LLM data against the classic baselines.}
+\label{fig:rates}
+\end{figure*}
+
+\subsection{RQ2: what the generated text looks like}
+\label{sec:quality}
+
+\input{tab_quality}
+\input{tab_examples}
+
+\Cref{tab:quality} compares each extra-data set at $n{=}450$ with 450 real examples of the same class.
+
+\textbf{No copying.} Few-shot generations have a mean ROUGE-L of only 0.11 to the five real examples in their own prompt (max.\ 0.41), and none exceeds 0.5. The prompt-copy filter at 0.8 therefore removes nothing. Zero-shot generations are no closer to the 50 seed examples (0.15) than real held-out examples are (0.16--0.18). Their BM25 similarity to the nearest real AG News snippet is \emph{lower} than that of real snippets to each other (44--47 vs.\ 58--66). We see no sign of memorised AG News text. Test leakage (ROUGE-L $\geq 0.8$ to any test snippet) is 0--1\% for every method, real data included.
+
+\textbf{Repetition.} LLM sets are markedly less diverse than real data. Distinct-2 is 0.44--0.51 vs.\ 0.74--0.81, and mean pairwise ROUGE-L is 0.10--0.12 vs.\ 0.07--0.08. The near-duplicate filter (ROUGE-L $\geq 0.6$) flags 18\% of zero-shot and 10\% of few-shot generations, but only 0.1\% of 900 real examples. Typical near-duplicates are the same template with different numbers (``Petrobras Posts Strong Q2 Earnings \dots\ reported a 22\% rise in quarterly profits, driven by \dots'' twice). Few-shot prompting is somewhat more diverse than zero-shot (distinct-2 0.51 vs.\ 0.45), presumably because the rotating examples vary the context.
+
+\textbf{Prototypical, not off-label.} A TF-IDF topic judge trained on AG News rows outside all our splits assigns the intended label to 94--95\% of LLM snippets but to only 90\% of \emph{real} held-out snippets. Generated examples are cleaner, more prototypical members of their class than real data. This is the flip side of their low diversity: they rarely sit near the ambiguous Business/Sci-Tech boundary, where the real errors happen (\cref{sec:rq1}).
+
+\textbf{Stock phrasing.} The generations share a recognisable house style (\cref{tab:examples}). ``announced'' appears in 29--32\% of LLM snippets but in 6\% of real ones, and ``driven by'' and ``aiming to'' in 9--19\% vs.\ under 1\%. Conversely, real snippets often name the weekday (30\%), cite a wire service (17\%) or contain HTML artefacts (39\%), while generations rarely do (zero-shot 1/0/0\%, few-shot 7/2/4\%). Despite the system prompt, about 3\% of generations contain anachronisms such as ``cloud infrastructure'', ``green loan'' programmes or Petrobras' ``pre-salt'' fields (discovered in 2006).
+
+\textbf{Coverage.} The most telling statistic is coverage. Adding 450 real examples raises the mean best-BM25 match of each rare-class validation snippet by 18--21. LLM sets raise it by only 11--13, about 60\% as much, and EDA and oversampling by 4 and 1. This ordering matches the TF-IDF probe's ordering of methods and the fine-tuned gain ratio at $n{=}450$ (62\%). Generated data adds genuinely new, relevant content, but it covers the space of real rare-class news less well than real data does.
+
+\subsection{RQ3: does filtering help?}
+
+\input{tab_filter}
+
+\Cref{tab:filter} shows the filter ablation. Each filtered set is compared with a size-matched random subset of the same unfiltered generations. Dropping near-duplicates removes 10--18\% of examples, and dropping off-topic generations removes 10\% (few-shot) and 8\% (zero-shot). In almost all cases, the filtered set and its random control are within each other's bootstrap interval (differences under one point). Both are also close to the unfiltered set, even though they contain fewer examples. In other words, the removed examples were not \emph{hurting}, but they were not helping either. This is consistent with the flat LLM curves in \cref{fig:ruler}: beyond a few hundred generations, extra examples add little, so removing redundant ones costs little. With these probes and this generator, filtering does not meaningfully raise the exchange rate; its main benefit is fewer examples to train on.
+
+Most generations flagged as off-topic are defensible Business/Sci-Tech boundary cases (``FTC Targets Microsoft's Browser Practices'', generated as Business). A few are clear failures, such as a ``Sci/Tech'' prompt that produced ``Bangladesh Floods Displace Thousands''.
+
+\subsection{RQ4: few-shot vs.\ zero-shot}
+
+Showing real examples helps, but modestly. Under 3-seed fine-tuning, few-shot data beats zero-shot data at three of four sizes (pooled macro-F1 0.827 vs.\ 0.818), and its rate is higher at the larger budgets (0.18--0.21 vs.\ 0.11--0.15). At $n\le 150$, and in the seed-0 grid, the two are within noise. Few-shot data is more diverse and closer to AG News style, and it does not copy its prompts (ROUGE-L 0.11, no near-copies). The concern that prompt examples mainly cause copying is therefore not borne out. It is flagged as off-topic slightly more often (10\% vs.\ 8\%), mostly Business snippets about technology firms.

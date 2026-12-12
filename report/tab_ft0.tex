@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.2pt}
+\caption{\textbf{All methods under fine-tuning} (seed 0, CPU grid; its own ruler: none 0.725, real +50/150/450: 0.821/0.862/0.895). Macro-F1 and exchange rate at $n$ extra examples per rare class. $\Delta_\text{os}$: macro-F1 points above oversampling at the same $n$.}
+\label{tab:ft0}
+\begin{tabular}{@{}l ccc ccc c@{}}
+\toprule
+& \multicolumn{3}{c}{Macro-F1} & \multicolumn{3}{c}{Exchange rate} & $\Delta_\text{os}$ \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-8}
+Extra data & 50 & 150 & 450 & 50 & 150 & 450 & 450 \\
+\midrule
+oversample & 0.801 & 0.804 & 0.800 & 0.73 & 0.26 & 0.08 & +0.0 \\
+EDA & 0.795 & 0.799 & 0.790 & 0.65 & 0.24 & 0.07 & -1.0 \\
+back-transl. & 0.801 & 0.818 & 0.820 & 0.73 & 0.32 & 0.11 & +2.1 \\
+LLM zero-shot & 0.806 & 0.839 & 0.831 & 0.80 & 0.57 & 0.15 & +3.2 \\
+LLM few-shot & 0.813 & 0.838 & 0.839 & 0.89 & 0.56 & 0.19 & +3.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
