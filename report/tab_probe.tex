@@ -1,0 +1,43 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.6pt}
+\caption{\textbf{Probe classifiers}, all methods: test macro-F1 and exchange rate (rate) at $n$ extra examples per rare class. ``bal.'': the frozen DistilBERT probe with balanced class weights (its own ruler). Real rows give the ruler; $<$0: worse than no extra data.}
+\label{tab:probe}
+\begin{tabular}{@{}lr cc cc cc@{}}
+\toprule
+& & \multicolumn{2}{c}{DistilBERT probe} & \multicolumn{2}{c}{\quad bal.} & \multicolumn{2}{c}{TF-IDF probe} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Extra data & $n$ & F1 & rate & F1 & rate & F1 & rate \\
+\midrule
+none & 0 & 0.716 & -- & -- & -- & -- & -- \\
+real & 50 & 0.769 & (1) & -- & (1) & -- & (1) \\
+real & 150 & 0.834 & (1) & -- & (1) & -- & (1) \\
+real & 450 & 0.873 & (1) & -- & (1) & -- & (1) \\
+real & 1950 & 0.897 & (1) & -- & (1) & -- & (1) \\
+\midrule
+oversample & 50 & 0.743 & 0.42 & -- & -- & -- & -- \\
+oversample & 150 & 0.767 & 0.31 & -- & -- & -- & -- \\
+oversample & 450 & 0.789 & 0.16 & -- & -- & -- & -- \\
+oversample & 1950 & 0.807 & 0.05 & -- & -- & -- & -- \\
+\midrule
+EDA & 50 & 0.731 & 0.21 & -- & -- & -- & -- \\
+EDA & 150 & 0.752 & 0.20 & -- & -- & -- & -- \\
+EDA & 450 & 0.770 & 0.11 & -- & -- & -- & -- \\
+EDA & 1950 & 0.792 & 0.04 & -- & -- & -- & -- \\
+\midrule
+back-transl. & 50 & -- & -- & -- & -- & -- & -- \\
+back-transl. & 150 & -- & -- & -- & -- & -- & -- \\
+back-transl. & 450 & -- & -- & -- & -- & -- & -- \\
+\midrule
+LLM zero-shot & 50 & 0.737 & 0.30 & -- & -- & -- & -- \\
+LLM zero-shot & 150 & 0.740 & 0.12 & -- & -- & -- & -- \\
+LLM zero-shot & 450 & 0.741 & 0.04 & -- & -- & -- & -- \\
+LLM zero-shot & 500 & 0.756 & 0.07 & -- & -- & -- & -- \\
+\midrule
+LLM few-shot & 50 & 0.736 & 0.29 & -- & -- & -- & -- \\
+LLM few-shot & 150 & 0.745 & 0.15 & -- & -- & -- & -- \\
+LLM few-shot & 450 & 0.753 & 0.07 & -- & -- & -- & -- \\
+LLM few-shot & 500 & 0.756 & 0.07 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

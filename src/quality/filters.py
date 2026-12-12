@@ -1,56 +1,72 @@
-"""Filters applied to generated data before it is written as a Contract 2 file.  OWNER: Person C.
+"""Filters applied to generated data before it is used for training.  OWNER: Person C.
 
 Every filter takes and returns a DataFrame with at least ``id,text,label`` (Contract 2
 columns) and returns the kept rows in their original order, so nested prefixes stay
-nested. Person B calls these from ``src.generate.generate`` between raw generation and
-writing ``data/aug/llm_{mode}_{n}.csv``. Thresholds live in the ``quality`` config section.
+nested. Thresholds live in the ``quality`` config section.
 """
 from __future__ import annotations
 
+import re
+
+import numpy as np
 import pandas as pd
+
+from src.quality.metrics import rouge_l
 
 
 def drop_prompt_copies(df: pd.DataFrame, references: list[str] | dict[str, list[str]],
                        threshold: float = 0.8) -> pd.DataFrame:
-    """Drop rows that copy a real example shown in the prompt.
+    """Drop rows whose ROUGE-L to any real example shown in their prompt is >= threshold.
 
-    Args:
-        df: generated rows. If it has a ``prompt_example_ids`` column, ``references`` may be
-            a dict id -> text and each row is compared only to its own prompt examples.
-        references: texts to compare against (list), or dict id -> text.
-        threshold: drop a row if its ROUGE-L F-measure to any reference is >= threshold
-            (``quality.prompt_copy_rouge_l``).
-
-    Returns:
-        Kept rows.
+    If ``references`` is a dict id -> text and ``df`` has ``prompt_example_ids``
+    (semicolon- or comma-separated ids), each row is compared only to its own prompt examples.
     """
-    raise NotImplementedError
+    keep = []
+    for _, row in df.iterrows():
+        if isinstance(references, dict):
+            ids = [i for i in re.split(r"[;,|\s]+", str(row.get("prompt_example_ids", ""))) if i]
+            refs = [references[i] for i in ids if i in references]
+        else:
+            refs = references
+        keep.append(max((rouge_l(row["text"], r) for r in refs), default=0.0) < threshold)
+    return df[np.array(keep, dtype=bool)]
 
 
 def drop_near_duplicates(df: pd.DataFrame, threshold: float = 0.6) -> pd.DataFrame:
-    """Drop rows whose ROUGE-L F-measure to an EARLIER kept row of the same label is >= threshold.
+    """Greedy: drop rows whose ROUGE-L to an earlier kept row of the same label is >= threshold."""
+    kept_texts: dict[int, list[str]] = {}
+    seen: set[str] = set()
+    keep = []
+    for _, row in df.iterrows():
+        norm = " ".join(str(row["text"]).lower().split())
+        prev = kept_texts.setdefault(int(row["label"]), [])
+        ok = norm not in seen and all(rouge_l(row["text"], p) < threshold for p in prev)
+        if ok:
+            prev.append(row["text"])
+            seen.add(norm)
+        keep.append(ok)
+    return df[np.array(keep, dtype=bool)]
 
-    Greedy in row order (first occurrence wins). Default threshold 0.6
-    (``quality.near_dup_rouge_l``). Also drops exact duplicates (after lowercasing/whitespace
-    normalization).
 
-    Returns:
-        Kept rows.
-    """
-    raise NotImplementedError
+def tfidf_classifier(train_texts: list[str], train_labels: list[int]):
+    """TF-IDF + logistic regression; returns a callable texts -> (n, 4) probabilities."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    clf = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+                        LogisticRegression(max_iter=2000, C=4.0))
+    clf.fit(train_texts, train_labels)
+    return clf.predict_proba
 
 
 def drop_off_topic(df: pd.DataFrame, classifier=None, min_prob: float = 0.5) -> pd.DataFrame:
-    """Drop rows that do not look like their label.
+    """Keep a row only if the classifier gives its label probability >= ``min_prob``.
 
-    Args:
-        df: generated rows.
-        classifier: callable texts -> (n, 4) class probabilities, e.g. a model trained on
-            train.csv + pool.csv (NOT on test data). If None, TODO(Person C): choose a default
-            (e.g. TF-IDF + logistic regression trained on train.csv + pool.csv).
-        min_prob: keep a row only if P(its label) >= min_prob.
-
-    Returns:
-        Kept rows.
+    ``classifier`` maps texts -> (n, 4) probabilities; build one with ``tfidf_classifier``
+    on train.csv + pool.csv (never on test data).
     """
-    raise NotImplementedError
+    if classifier is None:
+        raise ValueError("pass a classifier, e.g. tfidf_classifier(train+pool texts, labels)")
+    probs = classifier(df["text"].tolist())
+    p_own = probs[np.arange(len(df)), df["label"].astype(int).to_numpy()]
+    return df[p_own >= min_prob]

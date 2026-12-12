@@ -1,0 +1,8 @@
+mode,filter,kept_business,kept_scitech
+fewshot,copy,500,500
+fewshot,dedup,467,435
+fewshot,ontopic,435,461
+fewshot,all,407,398
+zeroshot,dedup,417,404
+zeroshot,ontopic,449,472
+zeroshot,all,369,382

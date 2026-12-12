@@ -1,0 +1,67 @@
+%DATA
+\section{Data}
+\label{sec:data}
+
+\paragraph{Source.} AG News~\cite{zhang2015character} is a topic-classification benchmark built from more than one million news articles. The articles were gathered by the ComeToMyHead academic news search engine from over 2{,}000 sources in 2004--2005. Each example is the article's title followed by its description (typically one or two sentences, about 40 words), labeled with one of four topics: World, Sports, Business and Sci/Tech. The labels come from the category field of the original corpus rather than from a dedicated annotation effort. The standard release (which we load from the Hugging Face hub, \texttt{fancyzhx/ag\_news}) has 120{,}000 training and 7{,}600 test examples, balanced across classes.
+
+\paragraph{Why AG News.} We chose it for three reasons. (i) It is large enough to supply genuine labeled examples at every point of the ruler (up to 2{,}000 per rare class) from the \emph{same} distribution, which a naturally imbalanced dataset could not. (ii) Its labels are clean, so differences come from the augmentation and not from label noise. (iii) Business and Sci/Tech overlap heavily (tech earnings, telecom deals, patent suits), so starving them produces informative confusions. It is also a widely used text-classification benchmark~\cite{zhang2015character}, so its difficulty is well understood.
+
+\paragraph{Splits.} All splits are drawn without overlap from the official training set with a fixed seed. Each class is shuffled by its own seeded RNG, so every team member obtains byte-identical files (we check an MD5 hash).
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item \textbf{train}: 2{,}000 World, 2{,}000 Sports, \textbf{50 Business, 50 Sci/Tech} (4{,}100; imbalance ratio 40:1).
+\item \textbf{val}: 200 per class (800, balanced), used only for model selection.
+\item \textbf{pool}: 1{,}950 further Business and 1{,}950 further Sci/Tech examples in a fixed order, so the first $k$ form nested subsets. Adding the first $n\in\{50,150,450,950,1950\}$ per class gives the real-data ruler with 100 to 2{,}000 real examples per rare class.
+\item \textbf{test}: the full official test set (1{,}900 per class), used only for final reporting.
+\end{itemize}
+Throughout, $n$ denotes the number of \emph{extra} examples added per rare class. Extra data never changes World or Sports.
+
+\paragraph{Generated data.} We generated 500 snippets per rare class in each of two modes (2{,}000 in total) with \texttt{qwen3:8b}~\cite{qwen3} served locally by Ollama. Generation used temperature 1.0, top-$p$ 0.95, at most 200 new tokens, and the model's ``thinking'' mode switched off. Each request asks for one snippet in a fixed \texttt{HEADLINE:}/\texttt{BODY:} format; the two parts are joined with a space to match AG News. The system prompt asks for 2004--2005 wire-news style, about 30--45 words, no anachronisms (no smartphone apps, social media, cryptocurrency, \etc) and a variety of companies, not only Microsoft, Google, Apple or Amazon. To promote diversity~\cite{yu2023attrprompt}, every request carries a topic hint (15 per class, \eg ``quarterly earnings'', ``space exploration'') and a region hint (5 regions), rotated across requests.
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item \textbf{Zero-shot}: class name, a one-line class description and the hints.
+\item \textbf{Few-shot}: the same plus 5 real examples of the class from the 50 in \textbf{train}, rotated so that each real example is shown equally often, together with an instruction not to copy or paraphrase them. The ids of the shown examples are logged with each generation.
+\end{itemize}
+Generation-time cleaning only rejects malformed replies, snippets outside 12--120 words and exact duplicates. Sets of size $n\in\{50,150,450,500\}$ per class are nested prefixes. The generated data never sees val, pool or test.
+
+\paragraph{Classic-augmentation data.} All baselines start from the same 50 real examples per rare class, spreading the $n$ outputs evenly over the 50 sources. \textbf{Oversampling} duplicates them. \textbf{EDA} applies one of the four EDA operations per variant (rate $\alpha=0.1$). \textbf{Back-translation} uses MarianMT OPUS-MT models~\cite{tiedemann2020opus} through German and French pivots (beam search for the first variant, top-$p$ sampling for further variants), dropping outputs identical to the source or to an earlier output.
+
+\paragraph{Limitations and possible biases.} The imbalance is \emph{simulated}: the 50 real examples are a random sample from the true class distribution, which a real rare class would rarely be. AG News is English-only, comes from 2004--2005 web news, and over-represents US and Western sources. Business/Sci-Tech boundaries in the original labels are themselves noisy. Finally, the LLM may have seen AG News during pre-training. We cannot rule this out, but our BM25 analysis (\cref{sec:quality}) shows generations are not closer to real training text than real examples are to each other.
+
+%METHOD
+\section{Methods and Experimental Setup}
+\label{sec:method}
+
+\paragraph{Overview.} Every condition trains the \emph{same} classifier on \textbf{train} plus one extra-data file, selects hyper-parameters on \textbf{val}, and is evaluated once on \textbf{test}. Only the extra data changes. The conditions are:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item \textbf{None}: the 50 real examples only (lower bound).
+\item \textbf{Real} ($n\in\{50,150,450,950,1950\}$): genuine examples from the pool; these points form the ruler.
+\item \textbf{Classic baselines}: oversampling and EDA ($n$ up to 1{,}950), and back-translation ($n\in\{50,150,450\}$; larger sizes would need many sampled variants per source).
+\item \textbf{LLM zero-shot / few-shot} ($n\in\{50,150,450,500\}$).
+\item \textbf{Filter ablations (RQ3)} on the 500-per-class LLM sets: drop \emph{prompt copies} (ROUGE-L $\ge 0.8$ to one of the row's own 5 prompt examples; few-shot only), drop \emph{near-duplicates} (greedy, ROUGE-L $\ge 0.6$ to an earlier kept row of the same class), drop \emph{off-topic} rows (a TF-IDF logistic regression trained on train+pool gives the intended label probability $<0.5$), and \emph{all three}. Each filtered set is paired with a \textbf{size-matched control}: a random subset of the unfiltered set with the same per-class counts. Filter vs.\ control isolates the effect of \emph{which} rows are kept from the effect of having fewer rows.
+\end{itemize}
+
+\paragraph{Classifiers.} We use three classifiers of increasing cost.
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item \textbf{Fine-tuned DistilBERT} (main protocol, as proposed): \texttt{distilbert-base-uncased}~\cite{sanh2019distilbert} with a linear head, fine-tuned for 3 epochs with AdamW, learning rate $2\times10^{-5}$, batch size 32, weight decay 0.01, no warm-up, max.\ 128 tokens, fp16. Model selection keeps the epoch with the best val macro-F1. Each condition is run with seeds 0, 1 and 2 (Hugging Face Transformers~\cite{wolf2020transformers}). We ran it for the ruler (none and all real sizes) and for both LLM modes at every size: 42 runs.
+\item \textbf{Frozen DistilBERT probe}: the mean-pooled final-layer features of the same, but frozen, encoder, standardised, followed by multinomial logistic regression. We also run it with \emph{balanced} class weights, as a control for the class-prior effect (\cref{sec:prior}).
+\item \textbf{TF-IDF probe}: word uni- and bi-gram TF-IDF (sub-linear TF), followed by logistic regression. It has no pre-trained knowledge, so any gain must come from the words in the extra data.
+\end{enumerate}
+The two probes cost seconds per condition, so we run them on the full grid, including the classic baselines and the filter ablations, which were not run with fine-tuning (\cref{sec:compute}). Their regularisation strength $C\in\{0.01,0.03,\dots,100\}$ (9 values) is selected on val macro-F1 with scikit-learn~\cite{pedregosa2011sklearn}. Unless stated otherwise, no classifier uses class re-weighting, so imbalance is addressed only by the extra data.
+
+\paragraph{Metrics.} Our main metric is test \textbf{macro-F1} over the four classes. We also report rare-class F1 (mean of Business and Sci/Tech F1), per-class precision and recall, and the Business$\leftrightarrow$Sci/Tech and rare$\rightarrow$World confusions. For the probes, 95\% confidence intervals come from 1{,}000 bootstrap resamples of the test set.
+
+\paragraph{Exchange rate.} The ruler maps $\log_{10}$(real examples per rare class) to the score, interpolated piecewise-linearly between the six real points (50 to 2{,}000). A running maximum makes it monotone (it already was in all our runs). For an augmented run with $n$ extra examples and score $F$, we find the real count $n^\ast$ at which the ruler reaches $F$ and report
+\[
+\text{exchange rate} = \frac{n^\ast - 50}{n},
+\]
+the number of real examples one extra example is worth. A rate of 1 means synthetic data is as good as real data. Scores below the no-augmentation point or above 2{,}000 real are reported as out of range instead of extrapolated.
+
+\paragraph{Data-quality statistics (RQ2).} For each extra-data set at $n=450$ (and 500 for LLM) we compute, per rare class:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item \emph{copy}: the mean ROUGE-L F-measure (Porter stemming, Google's \texttt{rouge-score}) to the row's own prompt examples (few-shot), its own source sentence (EDA, back-translation, oversampling), or the nearest of the 50 seed examples (zero-shot, real);
+\item \emph{self-ROUGE-L}: the mean pairwise ROUGE-L over 200 sampled texts (repetition; lower is more diverse);
+\item \emph{distinct-2}: unique bigrams divided by all bigrams;
+\item \emph{BM25-to-real}: the top BM25 score ($k_1{=}1.5$, $b{=}0.75$, \texttt{rank\_bm25}) of each text against all real train+pool text, excluding the text itself;
+\item \emph{coverage gain}: the mean top BM25 score of each rare-class \emph{validation} snippet against the 50 seeds plus the extra set, minus the same score against the 50 seeds alone. This measures how much new, val-like content the extra data adds.
+\end{itemize}
+
+\paragraph{Compute and reproducibility.}\label{sec:compute} Fine-tuning ran on a single CUDA GPU (45--85\,s per run). LLM generation ran locally through Ollama on a team member's machine. The probes, the classic baselines and the quality analysis ran on a 4-core CPU machine without a GPU (15\,GB RAM; Python 3.11, PyTorch 2.5.1, Transformers 4.46.3), where a single fine-tuning run takes 30--60 minutes. This is why the classic baselines and filter ablations were evaluated only with the probes. Splits are seeded, and every run logs its git commit. Fine-tuning numbers are mean $\pm$ standard deviation over 3 seeds. The probes are deterministic, so we report 95\% test-bootstrap intervals instead.

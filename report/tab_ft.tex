@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
+\label{tab:ft}
+\begin{tabular}{@{}lrcccrrr@{}}
+\toprule
+Extra data & $n$ & Macro-F1 & Rare F1 & Recall B/S & $\rightarrow$W & $n^\ast\!-\!50$ & Rate \\
+\midrule
+none & 0 & 0.732\,$\pm$\,0.011 & 0.631 & 0.44 / 0.57 & 1468 & 0 & -- \\
+real & 50 & 0.818\,$\pm$\,0.007 & 0.756 & 0.62 / 0.72 & 847 & 50 & (1) \\
+real & 150 & 0.857\,$\pm$\,0.005 & 0.808 & 0.71 / 0.79 & 537 & 150 & (1) \\
+real & 450 & 0.894\,$\pm$\,0.000 & 0.857 & 0.82 / 0.85 & 246 & 450 & (1) \\
+real & 950 & 0.905\,$\pm$\,0.003 & 0.872 & 0.84 / 0.88 & 175 & 950 & (1) \\
+real & 1950 & 0.912\,$\pm$\,0.003 & 0.881 & 0.88 / 0.89 & 102 & 1950 & (1) \\
+\midrule
+LLM zero-shot & 50 & 0.801\,$\pm$\,0.012 & 0.735 & 0.57 / 0.71 & 968 & 37 & 0.74 \\
+LLM zero-shot & 150 & 0.826\,$\pm$\,0.017 & 0.770 & 0.68 / 0.70 & 798 & 65 & 0.43 \\
+LLM zero-shot & 450 & 0.816\,$\pm$\,0.010 & 0.757 & 0.61 / 0.73 & 879 & 49 & 0.11 \\
+LLM zero-shot & 500 & 0.830\,$\pm$\,0.015 & 0.778 & 0.69 / 0.71 & 742 & 74 & 0.15 \\
+\midrule
+LLM few-shot & 50 & 0.809\,$\pm$\,0.012 & 0.745 & 0.59 / 0.72 & 906 & 43 & 0.85 \\
+LLM few-shot & 150 & 0.823\,$\pm$\,0.011 & 0.766 & 0.65 / 0.71 & 822 & 59 & 0.39 \\
+LLM few-shot & 450 & 0.833\,$\pm$\,0.004 & 0.780 & 0.69 / 0.72 & 742 & 79 & 0.18 \\
+LLM few-shot & 500 & 0.844\,$\pm$\,0.000 & 0.794 & 0.72 / 0.74 & 628 & 107 & 0.21 \\
+\bottomrule
+\end{tabular}
+\end{table}
