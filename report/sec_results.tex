@@ -51,7 +51,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/fig_rates.pdf}
-\caption{\textbf{Exchange rate} (real examples per extra example, macro-F1) vs.\ the number of extra examples per rare class, for each classifier. LLM rates fall steeply with $n$. Their level depends strongly on the classifier, and so does the ranking of LLM data against the classic baselines.}
+\caption{\textbf{Exchange rate} (real examples per extra example, macro-F1) vs.\ the number of extra examples per rare class, for each classifier. LLM rates fall steeply with $n$. Dashed: Llama~3 generations (probes only). Their level depends strongly on the classifier, and so does the ranking of LLM data against the classic baselines.}
 \label{fig:rates}
 \end{figure*}
 
@@ -91,3 +91,14 @@ Most generations flagged as off-topic are defensible Business/Sci-Tech boundary 
 \subsection{RQ4: few-shot vs.\ zero-shot}
 
 Showing real examples helps, but modestly. Under 3-seed fine-tuning, few-shot data beats zero-shot data at three of four sizes (pooled macro-F1 0.827 vs.\ 0.818), and its rate is higher at the larger budgets (0.18--0.21 vs.\ 0.11--0.15). At $n\le 150$, and in the seed-0 grid, the two are within noise. Few-shot data is more diverse and closer to AG News style, and it does not copy its prompts (ROUGE-L 0.11, no near-copies). The concern that prompt examples mainly cause copying is therefore not borne out. It is flagged as off-topic slightly more often (10\% vs.\ 8\%), mostly Business snippets about technology firms.
+
+\subsection{Does the generator matter? Llama~3 vs.\ Qwen3}
+\label{sec:gen}
+
+\input{tab_gen}
+
+We repeated generation with Llama~3 8B~\cite{llama3} under identical prompts and settings, and extended both generators to 1{,}000 examples per rare class. These sets were evaluated with the two probes only (\cref{tab:gen}; dashed lines in \cref{fig:rates}).
+
+\textbf{The generator matters as much as the prompting method.} Under TF-IDF, Llama~3 data is worth about twice as much as Qwen3 data (rate 0.27--0.30 vs.\ 0.13--0.17 at $n{=}450$), more than back-translation (0.22), the best classic baseline under this probe. At 1{,}000 per class, Llama~3 few-shot data reaches 0.711, above the level of 150 extra real examples (0.677). Under frozen DistilBERT the lead is smaller: 0.760--0.770 vs.\ 0.741--0.766 from 450 to 1{,}000, within the bootstrap interval (\cihw) for few-shot data. LLAMAQUALITY
+
+\textbf{More generations do not close the gap.} Going from 500 to 1{,}000 per class changes macro-F1 by at most 1.3 points under the frozen probe and adds 1--4 points under TF-IDF, so the rates keep falling (0.02--0.05 and 0.08--0.20 at 1{,}000). With balanced class weights, more synthetic data even hurts: every LLM set drops from 0.83--0.84 at $n{=}50$ to 0.79--0.80 at 1{,}000, below re-weighting alone (\balnone). Few-shot prompting helps Qwen3 more than Llama~3, whose zero- and few-shot sets are close.

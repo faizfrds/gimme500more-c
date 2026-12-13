@@ -21,10 +21,13 @@ from src.utils import REPO_ROOT
 
 FIG = REPO_ROOT / "report" / "figs"
 COL = {"real": "k", "llm_fewshot": "tab:red", "llm_zeroshot": "tab:blue", "oversample": "tab:gray",
-       "eda": "tab:brown", "backtranslate": "tab:purple"}
-MRK = {"real": "o", "llm_fewshot": "P", "llm_zeroshot": "D", "oversample": "s", "eda": "v", "backtranslate": "^"}
-LAB = {"real": "real (ruler)", "llm_fewshot": "LLM few-shot", "llm_zeroshot": "LLM zero-shot",
-       "oversample": "oversample", "eda": "EDA", "backtranslate": "back-transl."}
+       "eda": "tab:brown", "backtranslate": "tab:purple", "llm_fewshot_llama3": "tab:orange",
+       "llm_zeroshot_llama3": "tab:cyan"}
+MRK = {"real": "o", "llm_fewshot": "P", "llm_zeroshot": "D", "oversample": "s", "eda": "v", "backtranslate": "^",
+       "llm_fewshot_llama3": "P", "llm_zeroshot_llama3": "D"}
+LAB = {"real": "real (ruler)", "llm_fewshot": "Qwen3 few-shot", "llm_zeroshot": "Qwen3 zero-shot",
+       "oversample": "oversample", "eda": "EDA", "backtranslate": "back-transl.",
+       "llm_fewshot_llama3": "Llama 3 few-shot", "llm_zeroshot_llama3": "Llama 3 zero-shot"}
 
 plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "legend.fontsize": 6, "xtick.labelsize": 6,
                      "ytick.labelsize": 6, "pdf.fonttype": 42})
@@ -69,26 +72,28 @@ def fig_ruler():
 
 
 def fig_rates():
-    fig, axs = plt.subplots(1, 3, figsize=(6.9, 1.9), sharey=False)
+    fig, axs = plt.subplots(1, 3, figsize=(6.9, 2.15), sharey=False)
     panels = [("ft", "fine-tuned DistilBERT (3 seeds)"), ("distilbert", "frozen DistilBERT probe"),
               ("tfidf", "TF-IDF probe")]
     for ax, (tag, title) in zip(axs, panels):
         df = pd.read_csv(REPO_ROOT / "results_summary" / f"{tag}_exchange_macro_f1.csv")
         df = df[~df["run_name"].str.contains(r"_(copy|dedup|ontopic|all)(ctl)?_")]
-        for meth in ("oversample", "eda", "backtranslate", "llm_zeroshot", "llm_fewshot"):
+        for meth in ("oversample", "eda", "backtranslate", "llm_zeroshot", "llm_fewshot",
+                     "llm_zeroshot_llama3", "llm_fewshot_llama3"):
             d = df[df["method"] == meth].sort_values("n_extra_per_class")
             if d.empty:
                 continue
             ax.plot(d["n_extra_per_class"], d["exchange_rate"], color=COL[meth], marker=MRK[meth], ms=3,
-                    lw=1, label=LAB[meth])
+                    lw=1, ls="--" if "llama3" in meth else "-", label=LAB[meth])
         ax.set_xscale("log")
         ax.set_title(title, fontsize=7)
         ax.set_xlabel("extra examples per rare class $n$")
         ax.grid(alpha=.3, which="both", lw=.4)
         ax.set_ylim(bottom=0)
     axs[0].set_ylabel("exchange rate (real per extra)")
-    axs[1].legend(loc="upper right", frameon=False, ncol=1)
-    fig.tight_layout(pad=0.2)
+    h, l = axs[2].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=7, frameon=False, fontsize=6, handlelength=2.2)
+    fig.tight_layout(pad=0.2, rect=(0, 0.09, 1, 1))
     fig.savefig(FIG / "fig_rates.pdf")
 
 

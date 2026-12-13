@@ -180,6 +180,37 @@ def main():
     tab_filter(D, T, RD, RT)
     numbers(D, B, T, RD, RB, RT)
     tab_ft0()
+    tab_gen()
+
+
+def tab_gen():
+    """Qwen3 vs. Llama 3 generations under the two probes, up to 1,000 per class."""
+    P = {k: (load_dir(f"results_{k}"),) for k in ("distilbert", "tfidf")}
+    P = {k: (v[0], ruler_for(v[0])) for k, v in P.items()}
+    L = [r"""\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\caption{\textbf{Qwen3 vs.\ Llama~3} (both 8B, identical prompts) under the two probes: test macro-F1 at $n{=}1{,}000$ and exchange rate at $n$ extra examples per rare class.}
+\label{tab:gen}
+\begin{tabular}{@{}l cccc cccc@{}}
+\toprule
+& \multicolumn{4}{c}{Frozen DistilBERT} & \multicolumn{4}{c}{TF-IDF} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& F1 & \multicolumn{3}{c}{rate at $n$} & F1 & \multicolumn{3}{c}{rate at $n$} \\
+Generator & 1000 & 50 & 450 & 1000 & 1000 & 50 & 450 & 1000 \\
+\midrule"""]
+    for meth, lab in [("llm_zeroshot", "Qwen3 zero-shot"), ("llm_fewshot", "Qwen3 few-shot"),
+                      ("llm_zeroshot_llama3", "Llama 3 zero-shot"), ("llm_fewshot_llama3", "Llama 3 few-shot")]:
+        cells = []
+        for k in ("distilbert", "tfidf"):
+            res, R = P[k]
+            cells.append(f1(res, f"{meth}_1000"))
+            cells += [fmt_rate(rate(res, R, f"{meth}_{n}")) for n in (50, 450, 1000)]
+        L.append(f"{lab} & {' & '.join(cells)} \\\\")
+    L.append(r"""\bottomrule
+\end{tabular}
+\end{table}""")
+    (REP / "tab_gen.tex").write_text("\n".join(L) + "\n")
 
 
 def tab_ft0():
