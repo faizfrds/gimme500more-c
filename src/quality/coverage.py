@@ -39,9 +39,10 @@ def main():
     real_set = set(real_all["text"])
     rows = []
     methods = ["real_450", "oversample_450", "eda_450", "backtranslate_450",
-               "llm_zeroshot_450", "llm_fewshot_450", "llm_zeroshot_500", "llm_fewshot_500"]
+               "llm_zeroshot_450", "llm_fewshot_450", "llm_zeroshot_500", "llm_fewshot_500",
+               "llm_zeroshot_llama3_450", "llm_fewshot_llama3_450", "llm_zeroshot_llama3_500", "llm_fewshot_llama3_500"]
     metas = {m: pd.read_csv(aug / f"llm_{m}_pool_meta.csv", dtype=str, keep_default_na=False)
-             .set_index("id")["prompt_example_ids"].to_dict() for m in ("fewshot", "zeroshot")}
+             .set_index("id")["prompt_example_ids"].to_dict() for m in ("fewshot", "zeroshot", "fewshot_llama3", "zeroshot_llama3")}
     for name in methods:
         path = aug / f"{name}.csv"
         if not path.exists():
@@ -53,7 +54,8 @@ def main():
             texts = d["text"].tolist()
             seeds = train[train["label"] == lab]["text"].tolist()
             if name.startswith("llm_fewshot"):
-                cp = [max(rouge_l(t, ref[j]) for j in metas["fewshot"][i].split(";")) for i, t in zip(d["id"], texts)]
+                meta = metas["fewshot_llama3" if "llama3" in name else "fewshot"]
+                cp = [max(rouge_l(t, ref[j]) for j in meta[i].split(";")) for i, t in zip(d["id"], texts)]
             elif name.startswith(("eda", "backtranslate", "oversample")):
                 cp = [rouge_l(t, ref[_src_id(i)]) for i, t in zip(d["id"], texts)]
             else:   # real and zero-shot: nearest of the 50 seed examples

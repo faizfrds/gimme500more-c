@@ -25,10 +25,12 @@ from src.utils import load_config, resolve  # noqa: E402
 # Fixed color + marker per method, so a method looks the same in every figure.
 # Colors are slots 1-8 of the validated categorical palette, in order.
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-METHOD_ORDER = ["real", "llm_fewshot", "llm_zeroshot", "oversample", "eda", "backtranslate"]
+METHOD_ORDER = ["real", "llm_fewshot", "llm_zeroshot", "oversample", "eda", "backtranslate",
+                "llm_fewshot_llama3", "llm_zeroshot_llama3"]
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
-LABELS = {"real": "Real data (ruler)", "llm_fewshot": "LLM few-shot", "llm_zeroshot": "LLM zero-shot",
-          "oversample": "Oversampling", "eda": "EDA", "backtranslate": "Back-translation"}
+LABELS = {"real": "Real data (ruler)", "llm_fewshot": "Qwen3 few-shot", "llm_zeroshot": "Qwen3 zero-shot",
+          "oversample": "Oversampling", "eda": "EDA", "backtranslate": "Back-translation",
+          "llm_fewshot_llama3": "Llama 3 few-shot", "llm_zeroshot_llama3": "Llama 3 zero-shot"}
 BASELINE_COLOR = "#7a7a7a"
 TEXT = "#1f1f1f"
 GRID = "#e4e4e4"
