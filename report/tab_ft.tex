@@ -1,7 +1,7 @@
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{1.8pt}
-\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; LLM = Qwen3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
+\setlength{\tabcolsep}{1.6pt}
+\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; LLM = Qwen3, Llama = Llama~3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
 \label{tab:ft}
 \begin{tabular}{@{}lrcccrrr@{}}
 \toprule
@@ -27,6 +27,14 @@ LLM few & 450 & 0.833\,$\pm$\,0.004 & 0.780 & 0.69 / 0.72 & 742 & 79 & 0.18 \\
 LLM few & 500 & 0.844\,$\pm$\,0.000 & 0.794 & 0.72 / 0.74 & 628 & 107 & 0.21 \\
 LLM few & 950 & 0.825\,$\pm$\,0.027 & 0.772 & 0.69 / 0.70 & 737 & 62 & 0.07 \\
 LLM few & 1000 & 0.824\,$\pm$\,0.005 & 0.767 & 0.64 / 0.72 & 822 & 60 & 0.06 \\
+\midrule
+Llama zero & 50 & 0.805\,$\pm$\,0.010 & 0.740 & 0.57 / 0.72 & 942 & 40 & 0.80 \\
+Llama zero & 450 & 0.821\,$\pm$\,0.009 & 0.765 & 0.63 / 0.72 & 849 & 56 & 0.12 \\
+Llama zero & 1000 & 0.809\,$\pm$\,0.014 & 0.749 & 0.59 / 0.72 & 937 & 43 & 0.04 \\
+\midrule
+Llama few & 50 & 0.803\,$\pm$\,0.009 & 0.737 & 0.57 / 0.71 & 942 & 38 & 0.76 \\
+Llama few & 450 & 0.823\,$\pm$\,0.006 & 0.769 & 0.64 / 0.73 & 835 & 60 & 0.13 \\
+Llama few & 1000 & 0.818\,$\pm$\,0.008 & 0.763 & 0.61 / 0.73 & 841 & 50 & 0.05 \\
 \bottomrule
 \end{tabular}
 \end{table}
