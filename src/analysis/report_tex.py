@@ -181,30 +181,42 @@ def main():
     numbers(D, B, T, RD, RB, RT)
     tab_ft0()
     tab_gen()
+    tab_ft()
 
 
 def tab_gen():
-    """Qwen3 vs. Llama 3 generations under the two probes, up to 1,000 per class."""
-    P = {k: (load_dir(f"results_{k}"),) for k in ("distilbert", "tfidf")}
-    P = {k: (v[0], ruler_for(v[0])) for k, v in P.items()}
+    """Qwen3 vs. Llama 3 under fine-tuning (3 seeds) and the two probes, up to 1,000 per class."""
+    G = load_seeds("results_ft")
+    names = ["none"] + [f"real_{n}" for n in (50, 150, 450, 950, 1950)]
+    RF = Ruler(np.array([50, 100, 200, 500, 1000, 2000]),
+               np.array([np.mean([d["macro_f1"] for d in G[n]]) for n in names]))
+    P = {}
+    for k in ("distilbert", "tfidf"):
+        res = load_dir(f"results_{k}")
+        P[k] = (res, ruler_for(res))
+
+    def ft_rate(run):
+        if run not in G:
+            return None
+        st, ns = RF.invert(np.mean([d["macro_f1"] for d in G[run]]))
+        return st if ns is None else (ns - 50) / G[run][0]["n_extra_per_class"]
+
     L = [r"""\begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{2.6pt}
-\caption{\textbf{Qwen3 vs.\ Llama~3} (both 8B, identical prompts) under the two probes: test macro-F1 at $n{=}1{,}000$ and exchange rate at $n$ extra examples per rare class.}
+\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Qwen3 vs.\ Llama~3} (both 8B, identical prompts): exchange rate at $n$ extra examples per rare class, under fine-tuning (3 seeds) and the two probes.}
 \label{tab:gen}
-\begin{tabular}{@{}l cccc cccc@{}}
+\begin{tabular}{@{}l ccc ccc ccc@{}}
 \toprule
-& \multicolumn{4}{c}{Frozen DistilBERT} & \multicolumn{4}{c}{TF-IDF} \\
-\cmidrule(lr){2-5}\cmidrule(l){6-9}
-& F1 & \multicolumn{3}{c}{rate at $n$} & F1 & \multicolumn{3}{c}{rate at $n$} \\
-Generator & 1000 & 50 & 450 & 1000 & 1000 & 50 & 450 & 1000 \\
+& \multicolumn{3}{c}{Fine-tuned} & \multicolumn{3}{c}{Frozen DistilBERT} & \multicolumn{3}{c}{TF-IDF} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Generator & 50 & 450 & 1000 & 50 & 450 & 1000 & 50 & 450 & 1000 \\
 \midrule"""]
-    for meth, lab in [("llm_zeroshot", "Qwen3 zero-shot"), ("llm_fewshot", "Qwen3 few-shot"),
-                      ("llm_zeroshot_llama3", "Llama 3 zero-shot"), ("llm_fewshot_llama3", "Llama 3 few-shot")]:
-        cells = []
+    for meth, lab in [("llm_zeroshot", "Qwen3 zero"), ("llm_fewshot", "Qwen3 few"),
+                      ("llm_zeroshot_llama3", "Llama 3 zero"), ("llm_fewshot_llama3", "Llama 3 few")]:
+        cells = [fmt_rate(ft_rate(f"{meth}_{n}")) for n in (50, 450, 1000)]
         for k in ("distilbert", "tfidf"):
             res, R = P[k]
-            cells.append(f1(res, f"{meth}_1000"))
             cells += [fmt_rate(rate(res, R, f"{meth}_{n}")) for n in (50, 450, 1000)]
         L.append(f"{lab} & {' & '.join(cells)} \\\\")
     L.append(r"""\bottomrule
@@ -238,6 +250,61 @@ Extra data & 50 & 150 & 450 & 50 & 150 & 450 & 450 \\
 \end{tabular}
 \end{table}""")
     (REP / "tab_ft0.tex").write_text("\n".join(L) + "\n")
+
+
+
+def load_seeds(d):
+    out = {}
+    for f in (REPO_ROOT / d).glob("*.json"):
+        r = json.loads(f.read_text())
+        out.setdefault(r["run_name"], []).append(r)
+    return out
+
+
+def tab_ft():
+    """3-seed fine-tuned grid (GPU): ruler, Qwen3 up to 1,000 per class."""
+    G = load_seeds("results_ft")
+    names = ["none"] + [f"real_{n}" for n in (50, 150, 450, 950, 1950)]
+    R = Ruler(np.array([50, 100, 200, 500, 1000, 2000]),
+              np.array([np.mean([d["macro_f1"] for d in G[n]]) for n in names]))
+    L = [r"""\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; LLM = Qwen3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
+\label{tab:ft}
+\begin{tabular}{@{}lrcccrrr@{}}
+\toprule
+Extra data & $n$ & Macro-F1 & Rare F1 & Recall B/S & $\rightarrow$W & $n^\ast\!-\!50$ & Rate \\
+\midrule"""]
+    groups = [("none", [("none", 0)]), ("real", [(f"real_{n}", n) for n in (50, 150, 450, 950, 1950)]),
+              ("LLM zero", [(f"llm_zeroshot_{n}", n) for n in (50, 150, 450, 500, 950, 1000)]),
+              ("LLM few", [(f"llm_fewshot_{n}", n) for n in (50, 150, 450, 500, 950, 1000)])]
+    for gi, (lab, runs) in enumerate(groups):
+        if gi >= 2:
+            L.append(r"\midrule")
+        for run, n in runs:
+            rs = G[run]
+            mf = [d["macro_f1"] for d in rs]
+            m, s = np.mean(mf), np.std(mf, ddof=1)
+            rare = np.mean([d["minority_f1"] for d in rs])
+            rb = np.mean([d["per_class"]["Business"]["recall"] for d in rs])
+            rsct = np.mean([d["per_class"]["Sci/Tech"]["recall"] for d in rs])
+            w = np.mean([d["confusion_matrix"][2][0] + d["confusion_matrix"][3][0] for d in rs])
+            if run == "none":
+                ns, rate_s = "0", "--"
+            elif run.startswith("real"):
+                ns, rate_s = str(n), "(1)"
+            else:
+                st, nstar = R.invert(m)
+                ns = f"{nstar - 50:.0f}" if nstar is not None else "--"
+                rate_s = fmt_rate((nstar - 50) / n if nstar is not None else st)
+            L.append(f"{lab} & {n} & {m:.3f}\\,$\\pm$\\,{s:.3f} & {rare:.3f} & {rb:.2f} / {rsct:.2f} & {w:.0f} & {ns} & {rate_s} \\\\")
+        if gi == 0:
+            pass
+    L.append(r"""\bottomrule
+\end{tabular}
+\end{table}""")
+    (REP / "tab_ft.tex").write_text("\n".join(L) + "\n")
 
 
 if __name__ == "__main__":

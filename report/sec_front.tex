@@ -17,7 +17,7 @@ Text classifiers are routinely deployed in settings where a few classes have ver
 \paragraph{Contributions.} This is an empirical measurement study, not a new augmentation method.
 \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
 \item We express the value of LLM data in units of real data (an exchange rate) on a controlled, nested ruler of 0 to 1{,}950 extra real examples per class. We report it for every augmentation method, two LLM generators, every budget and three classifiers.
-\item We show that the exchange rate is well below 1 and falls steadily with volume (\cref{sec:results}). Under fine-tuning, LLM data beats oversampling, EDA and back-translation once the shared rebalancing effect is accounted for, but it is worth only a fraction of a real example, and the generator changes that fraction up to twofold.
+\item We show that the exchange rate is well below 1 and falls steadily with volume (\cref{sec:results}). Under fine-tuning, LLM data beats oversampling, EDA and back-translation once the shared rebalancing effect is accounted for, but it is worth only a fraction of a real example, and neither a second generator nor twice as many generations raises it.
 \item We link the rate to data-quality statistics. Generations almost never copy their prompts, but they are far more repetitive than real data and (for Qwen3) cover the real validation distribution less. Filtering changes the rate only slightly against a size-matched random subset.
 \end{itemize}
 All code, splits, generated data and per-run results are released in our repository.

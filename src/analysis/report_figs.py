@@ -45,13 +45,15 @@ def fig_ruler():
     g = load("results_ft")
     fig, ax = plt.subplots(figsize=(3.3, 2.3))
     for meth, names in [("real", ["none"] + [f"real_{n}" for n in (50, 150, 450, 950, 1950)]),
-                        ("llm_zeroshot", ["none"] + [f"llm_zeroshot_{n}" for n in (50, 150, 450, 500)]),
-                        ("llm_fewshot", ["none"] + [f"llm_fewshot_{n}" for n in (50, 150, 450, 500)])]:
+                        ("llm_zeroshot", ["none"] + [f"llm_zeroshot_{n}" for n in (50, 150, 450, 500, 950, 1000)]),
+                        ("llm_fewshot", ["none"] + [f"llm_fewshot_{n}" for n in (50, 150, 450, 500, 950, 1000)]),
+                        ("llm_zeroshot_llama3", ["none"] + [f"llm_zeroshot_llama3_{n}" for n in (50, 150, 450, 500, 950, 1000)]),
+                        ("llm_fewshot_llama3", ["none"] + [f"llm_fewshot_llama3_{n}" for n in (50, 150, 450, 500, 950, 1000)])]:
         x = [50 + g[n][0]["n_extra_per_class"] for n in names]
         m = [np.mean([d["macro_f1"] for d in g[n]]) for n in names]
         s = [np.std([d["macro_f1"] for d in g[n]], ddof=1) for n in names]
         ax.errorbar(x, m, yerr=s, color=COL[meth], marker=MRK[meth], ms=3.5, lw=1, capsize=2,
-                    ls="-" if meth == "real" else "--", label=LAB[meth])
+                    ls="-" if meth == "real" else (":" if "llama3" in meth else "--"), label=LAB[meth])
     # illustrate the exchange-rate construction for few-shot n=450
     from src.analysis.exchange_rate import Ruler
     names = ["none"] + [f"real_{n}" for n in (50, 150, 450, 950, 1950)]
@@ -66,7 +68,7 @@ def fig_ruler():
     ax.set_ylabel("test macro-F1 (fine-tuned)")
     ax.set_ylim(0.72, 0.925)
     ax.grid(alpha=.3, which="both", lw=.4)
-    ax.legend(loc="lower right", frameon=False)
+    ax.legend(loc="lower right", frameon=False, fontsize=5.5)
     fig.tight_layout(pad=0.2)
     fig.savefig(FIG / "fig_ruler.pdf")
 
