@@ -87,29 +87,36 @@ Extra data & $n$ & F1 & rate & F1 & F1 & rate \\
 
 
 def tab_quality():
-    q = pd.read_csv(REPO_ROOT / "results_quality" / "quality.csv")
-    g = q.groupby("method").mean(numeric_only=True)
-    team = pd.read_csv(REPO_ROOT / "results" / "quality" / "quality_summary_450.csv").set_index("method")
-    agree = {f"{m}_450": team.loc[m, "label_agreement"] for m in team.index}
-    order = [("real_450", "real"), ("oversample_450", "oversample"), ("eda_450", "EDA"),
-             ("backtranslate_450", "back-transl."), ("llm_zeroshot_450", "LLM zero-shot"),
-             ("llm_fewshot_450", "LLM few-shot")]
+    """BM25, ROUGE-L and diversity statistics of the 450-per-class extra-data sets (both rare classes pooled)."""
+    summ = pd.read_csv(REPO_ROOT / "results" / "quality" / "quality_summary_450.csv").set_index("method")
+    rows = pd.read_csv(REPO_ROOT / "results" / "quality" / "quality_rows_450.csv")
+    med_seed = rows.groupby("method").rougeL_to_seeds.median()
+    cov = pd.read_csv(REPO_ROOT / "results_quality" / "quality.csv").groupby("method").coverage_gain.mean()
+    order = [("real", "real (held-out)"), ("oversample", "oversample"), ("eda", "EDA"),
+             ("backtranslate", "back-transl."), ("llm_zeroshot", "Qwen3 zero"), ("llm_fewshot", "Qwen3 few"),
+             ("llm_zeroshot_llama3", "Llama~3 zero"), ("llm_fewshot_llama3", "Llama~3 few")]
     L = [r"""\begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{2pt}
-\caption{\textbf{Data quality} of 450 extra examples per rare class (mean of the two classes). Copy: mean ROUGE-L to the row's own prompt examples (few-shot), its own source (oversample/EDA/back-transl.) or the nearest of the 50 seeds (real, zero-shot). Self-R: mean pairwise ROUGE-L (lower = more diverse). Dist-2: distinct bigrams. BM25: best match among all other real train+pool text. Cov.: gain in validation-snippet coverage over the 50 seeds alone. Agree: share labeled as intended by a TF-IDF judge trained on AG News rows outside all splits. Words: mean length.}
+\setlength{\tabcolsep}{2.2pt}
+\caption{\textbf{BM25, ROUGE-L and diversity} of 450 extra examples per rare class (Business and Sci/Tech pooled; real = 450 held-out pool examples). \emph{BM25}: median of each example's best BM25 match in the training set (train), and the gain in the mean best-BM25 match of the rare-class validation snippets when the set is added to the 50 seeds (cov., mean of the two classes). \emph{ROUGE-L}: median ROUGE-L to the closest of the 50 seeds of its class (seeds), and the share of examples with ROUGE-L $\geq 0.8$ to a test snippet (leak). \emph{Diversity}: mean pairwise self-ROUGE-L (lower = more diverse) and distinct-2. Agree: share assigned the intended label by a TF-IDF topic classifier trained on AG News rows outside our splits.}
 \label{tab:quality}
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}l cc cc cc c@{}}
 \toprule
-Extra data & Copy & Self-R$\downarrow$ & Dist-2$\uparrow$ & BM25 & Cov.$\uparrow$ & Agree & Words \\
+& \multicolumn{2}{c}{BM25} & \multicolumn{2}{c}{ROUGE-L} & \multicolumn{2}{c}{Diversity} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Extra data & train & cov.$\uparrow$ & seeds & leak & self-R$\downarrow$ & dist-2$\uparrow$ & Agree \\
 \midrule"""]
-    for m, lab in order:
-        if m not in g.index:
+    for i, (m, lab) in enumerate(order):
+        if i in (1, 4):
+            L.append(r"\midrule")
+        if m not in summ.index:
             L.append(f"{lab} & -- & -- & -- & -- & -- & -- & -- \\\\")
             continue
-        r = g.loc[m]
-        L.append(f"{lab} & {r.copy_rougeL:.2f} & {r.self_rougeL:.3f} & {r.distinct2:.2f} & {r.bm25_real:.0f} & "
-                 f"{r.coverage_gain:.1f} & {agree.get(m, float('nan')):.2f} & {r.avg_words:.0f} \\\\")
+        r = summ.loc[m]
+        c = cov.get(f"{m}_450", float("nan"))
+        L.append(f"{lab} & {r.bm25_train_median:.0f} & {c:.1f} & {med_seed[m]:.2f} & "
+                 f"{100 * r.test_leak_rate_rougeL80:.0f}\\% & {r.self_rougeL:.3f} & {r.distinct_2:.2f} & "
+                 f"{r.label_agreement:.2f} \\\\")
     L.append(r"""\bottomrule
 \end{tabular}
 \end{table}""")

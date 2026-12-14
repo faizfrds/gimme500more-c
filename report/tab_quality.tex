@@ -1,18 +1,24 @@
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{2pt}
-\caption{\textbf{Data quality} of 450 extra examples per rare class (mean of the two classes). Copy: mean ROUGE-L to the row's own prompt examples (few-shot), its own source (oversample/EDA/back-transl.) or the nearest of the 50 seeds (real, zero-shot). Self-R: mean pairwise ROUGE-L (lower = more diverse). Dist-2: distinct bigrams. BM25: best match among all other real train+pool text. Cov.: gain in validation-snippet coverage over the 50 seeds alone. Agree: share labeled as intended by a TF-IDF judge trained on AG News rows outside all splits. Words: mean length.}
+\setlength{\tabcolsep}{2.2pt}
+\caption{\textbf{BM25, ROUGE-L and diversity} of 450 extra examples per rare class (Business and Sci/Tech pooled; real = 450 held-out pool examples). \emph{BM25}: median of each example's best BM25 match in the training set (train), and the gain in the mean best-BM25 match of the rare-class validation snippets when the set is added to the 50 seeds (cov., mean of the two classes). \emph{ROUGE-L}: median ROUGE-L to the closest of the 50 seeds of its class (seeds), and the share of examples with ROUGE-L $\geq 0.8$ to a test snippet (leak). \emph{Diversity}: mean pairwise self-ROUGE-L (lower = more diverse) and distinct-2. Agree: share assigned the intended label by a TF-IDF topic classifier trained on AG News rows outside our splits.}
 \label{tab:quality}
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}l cc cc cc c@{}}
 \toprule
-Extra data & Copy & Self-R$\downarrow$ & Dist-2$\uparrow$ & BM25 & Cov.$\uparrow$ & Agree & Words \\
+& \multicolumn{2}{c}{BM25} & \multicolumn{2}{c}{ROUGE-L} & \multicolumn{2}{c}{Diversity} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Extra data & train & cov.$\uparrow$ & seeds & leak & self-R$\downarrow$ & dist-2$\uparrow$ & Agree \\
 \midrule
-real & 0.17 & 0.076 & 0.77 & 62 & 19.5 & 0.90 & 37 \\
-oversample & 1.00 & 0.088 & 0.10 & 63 & 1.3 & 0.85 & 38 \\
-EDA & 0.91 & 0.081 & 0.27 & 184 & 4.0 & 0.85 & 39 \\
-back-transl. & 0.54 & 0.081 & 0.59 & 112 & 8.9 & 0.80 & 38 \\
-LLM zero-shot & 0.15 & 0.117 & 0.45 & 45 & 11.4 & 0.95 & 33 \\
-LLM few-shot & 0.11 & 0.108 & 0.51 & 46 & 12.4 & 0.94 & 33 \\
+real (held-out) & 39 & 19.5 & 0.15 & 1\% & 0.072 & 0.74 & 0.90 \\
+\midrule
+oversample & 199 & 1.3 & 1.00 & 1\% & 0.078 & 0.10 & 0.85 \\
+EDA & 191 & 4.0 & 0.92 & 1\% & 0.074 & 0.27 & 0.85 \\
+back-transl. & 120 & 8.9 & 0.56 & 0\% & 0.076 & 0.57 & 0.80 \\
+\midrule
+Qwen3 zero & 35 & 11.4 & 0.14 & 0\% & 0.102 & 0.43 & 0.95 \\
+Qwen3 few & 35 & 12.4 & 0.15 & 0\% & 0.097 & 0.49 & 0.94 \\
+Llama~3 zero & 54 & 20.0 & 0.15 & 0\% & 0.122 & 0.49 & 0.93 \\
+Llama~3 few & 57 & 19.7 & 0.15 & 0\% & 0.127 & 0.50 & 0.91 \\
 \bottomrule
 \end{tabular}
 \end{table}

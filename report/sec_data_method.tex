@@ -2,16 +2,16 @@
 \section{Data}
 \label{sec:data}
 
-\paragraph{Source.} AG News~\cite{zhang2015character} is a topic-classification benchmark built from more than one million news articles. The articles were gathered by the ComeToMyHead academic news search engine from over 2{,}000 sources in 2004--2005. Each example is the article's title followed by its description (typically one or two sentences, about 40 words), labeled with one of four topics: World, Sports, Business and Sci/Tech. The labels come from the category field of the original corpus rather than from a dedicated annotation effort. The standard release (which we load from the Hugging Face hub, \texttt{fancyzhx/ag\_news}) has 120{,}000 training and 7{,}600 test examples, balanced across classes.
+\paragraph{Source.} AG News~\cite{zhang2015character} is a topic-classification benchmark built from more than one million news articles. The ComeToMyHead academic news search engine gathered the articles from over 2{,}000 sources in 2004--2005. Each example is the article's title followed by its description (typically one or two sentences, about 40 words), labeled with one of four topics: World, Sports, Business and Sci/Tech. The labels come from the category field of the original corpus rather than from a dedicated annotation effort. The standard release (which we load from the Hugging Face hub, \texttt{fancyzhx/ag\_news}) has 120{,}000 training and 7{,}600 test examples, balanced across classes.
 
 \paragraph{Why AG News.} (i) It is large enough to supply genuine labeled examples at every point of the ruler (up to 2{,}000 per rare class) from the \emph{same} distribution, which a naturally imbalanced dataset could not. (ii) Its labels are clean, so differences come from the augmentation, not label noise. (iii) Business and Sci/Tech overlap heavily (tech earnings, telecom deals), so starving them produces informative confusions.
 
 \paragraph{Splits.} All splits are drawn without overlap from the official training set with a fixed seed. Each class is shuffled by its own seeded RNG, so every team member obtains byte-identical files (we check an MD5 hash).
 \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
-\item \textbf{train}: 2{,}000 World, 2{,}000 Sports, \textbf{50 Business, 50 Sci/Tech} (4{,}100; imbalance ratio 40:1).
-\item \textbf{val}: 200 per class (800, balanced), used only for model selection.
-\item \textbf{pool}: 1{,}950 further Business and 1{,}950 further Sci/Tech examples in a fixed order, so the first $k$ form nested subsets. Adding the first $n\in\{50,150,450,950,1950\}$ per class gives the real-data ruler with 100 to 2{,}000 real examples per rare class.
-\item \textbf{test}: the full official test set (1{,}900 per class), used only for final reporting.
+\item \textbf{Train}: 2{,}000 World, 2{,}000 Sports, \textbf{50 Business, 50 Sci/Tech} (4{,}100; imbalance ratio 40:1).
+\item \textbf{Val}: 200 per class (800, balanced), used only for model selection.
+\item \textbf{Pool}: 1{,}950 further Business and 1{,}950 further Sci/Tech examples in a fixed order, so the first $k$ form nested subsets. Adding the first $n\in\{50,150,450,950,1950\}$ per class gives the real-data ruler with 100 to 2{,}000 real examples per rare class.
+\item \textbf{Test}: the full official test set (1{,}900 per class), used only for final reporting.
 \end{itemize}
 Throughout, $n$ denotes the number of \emph{extra} examples added per rare class. Extra data never changes World or Sports.
 

@@ -2,9 +2,11 @@
 \section{Introduction}
 \label{sec:intro}
 
-Text classifiers are routinely deployed in settings where a few classes have very little labeled data: a new product category, an emerging topic, or a rare intent. Labeling more examples by hand is slow and costly. A popular alternative is to ask a large language model (LLM) to \emph{write} additional training examples for the rare classes. Papers that study this kind of LLM data augmentation almost always report their findings as an improvement in accuracy or F1 (``+$x$ points''). That number is hard to act on. A practitioner deciding between paying annotators and running a generator needs to know how much a generated example is worth \emph{compared with a real one}.
+Text classifiers are often deployed in settings where a few classes have very little labeled data, such as a new product category, an emerging topic, or a rare intent. Labeling more examples by hand is slow and costly. A popular alternative is to ask a large language model (LLM) to write additional training examples for the rare classes. Papers that study this kind of LLM data augmentation almost always report their findings as an improvement in accuracy or F1. That number is hard to act on. A practitioner deciding between paying annotators and running a generator needs to know how much a generated example is worth, compared to real examples.
 
-\paragraph{Research question.} We ask: \emph{How many real, human-labeled examples is one LLM-generated example worth for a rare class, and which measurable properties of the generated text explain that value?} We call the answer the \textbf{exchange rate}. We measure a ``ruler'' of how test F1 grows as genuine examples are added to the rare classes, then map each augmented model's score onto it to find the number of real examples $n^\ast$ that give the same score. If adding 450 generated examples per class matches adding 90 real ones, the exchange rate is $90/450 = 0.2$: five generated examples are worth one real example. We break this down into four sub-questions:
+\paragraph{Research question.} We focus on asking: \emph{How many real, human-labeled examples is one LLM-generated example worth for a rare class, and which measurable properties of the generated text explain that value?} 
+
+We call the answer the \textbf{exchange rate}. We measure a ``ruler'' of how test F1 grows as genuine examples are added to the rare classes, then map each augmented model's score onto it to find the number of real examples $n^\ast$ that give the same score. If adding 450 generated examples per class matches adding 90 real ones, the exchange rate is $90/450 = 0.2$: five generated examples are worth one real example. We break this down into four sub-questions:
 \begin{enumerate}[label=\textbf{RQ\arabic*},leftmargin=*,itemsep=0pt,topsep=2pt]
 \item What is the exchange rate, and does it fall as more synthetic data is added?
 \item How much do generations copy their prompt examples, overlap with real data, and repeat each other (ROUGE-L, BM25, distinct-$n$)?
@@ -14,11 +16,11 @@ Text classifiers are routinely deployed in settings where a few classes have ver
 
 \paragraph{Setting.} We study news-topic classification on AG News~\cite{zhang2015character}. We artificially starve two of its four classes (Business and Sci/Tech) down to 50 training examples each while keeping 2{,}000 for World and Sports. These two classes are a natural stress test because they overlap semantically: a story about a chip maker's quarterly earnings is plausibly either. We generate up to 1{,}000 snippets per rare class with Qwen3-8B~\cite{qwen3} and Llama~3 8B~\cite{llama3}, in a zero-shot and a few-shot mode, and compare them with real data and three classic baselines: random oversampling, EDA~\cite{wei2019eda} and back-translation~\cite{sennrich2016bt,xie2020uda}. Our main classifier is fine-tuned DistilBERT~\cite{sanh2019distilbert}; two cheaper linear probes test how much the conclusions depend on the learner.
 
-\paragraph{Contributions.} This is an empirical measurement study, not a new augmentation method.
+\paragraph{Contributions.} It must be noted that this is an empirical measurement study, not a new augmentation method.
 \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
 \item We express the value of LLM data in units of real data (an exchange rate) on a controlled, nested ruler of 0 to 1{,}950 extra real examples per class. We report it for every augmentation method, two LLM generators, every budget and three classifiers.
 \item We show that the exchange rate is well below 1 and falls steadily with volume (\cref{sec:results}). Under fine-tuning, LLM data beats oversampling, EDA and back-translation once the shared rebalancing effect is accounted for, but it is worth only a fraction of a real example, and neither a second generator nor twice as many generations raises it.
-\item We link the rate to data-quality statistics. Generations almost never copy their prompts, but they are far more repetitive than real data and (for Qwen3) cover the real validation distribution less. Filtering changes the rate only slightly against a size-matched random subset.
+\item We link the rate to data-quality statistics. Generations rarely copy their prompts, but they are far more repetitive than real data and (for Qwen3) cover the real validation distribution less. Filtering changes the rate only slightly against a size-matched random subset.
 \end{itemize}
 All code, splits, generated data and per-run results are released in our repository.
 
