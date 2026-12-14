@@ -270,15 +270,15 @@ def tab_ft():
     L = [r"""\begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{1.6pt}
-\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; LLM = Qwen3, Llama = Llama~3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
+\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; Qwen = Qwen3, Llama = Llama~3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
 \label{tab:ft}
 \begin{tabular}{@{}lrcccrrr@{}}
 \toprule
 Extra data & $n$ & Macro-F1 & Rare F1 & Recall B/S & $\rightarrow$W & $n^\ast\!-\!50$ & Rate \\
 \midrule"""]
     groups = [("none", [("none", 0)]), ("real", [(f"real_{n}", n) for n in (50, 150, 450, 950, 1950)]),
-              ("LLM zero", [(f"llm_zeroshot_{n}", n) for n in (50, 150, 450, 500, 950, 1000)]),
-              ("LLM few", [(f"llm_fewshot_{n}", n) for n in (50, 150, 450, 500, 950, 1000)]),
+              ("Qwen zero", [(f"llm_zeroshot_{n}", n) for n in (50, 150, 450, 500, 950, 1000)]),
+              ("Qwen few", [(f"llm_fewshot_{n}", n) for n in (50, 150, 450, 500, 950, 1000)]),
               ("Llama zero", [(f"llm_zeroshot_llama3_{n}", n) for n in (50, 450, 1000)]),
               ("Llama few", [(f"llm_fewshot_llama3_{n}", n) for n in (50, 450, 1000)])]
     for gi, (lab, runs) in enumerate(groups):

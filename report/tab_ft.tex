@@ -1,7 +1,7 @@
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{1.6pt}
-\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; LLM = Qwen3, Llama = Llama~3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
+\caption{\textbf{Fine-tuned DistilBERT} (mean over 3 seeds; Qwen = Qwen3, Llama = Llama~3). $n$: extra examples per rare class. Rare F1: mean of Business and Sci/Tech F1. Recall B/S: Business / Sci-Tech recall. $\rightarrow$W: rare-class test snippets predicted as World (of 3{,}800). $n^\ast\!-\!50$: real examples the run is worth on the ruler. Rate $=(n^\ast-50)/n$.}
 \label{tab:ft}
 \begin{tabular}{@{}lrcccrrr@{}}
 \toprule
@@ -14,19 +14,19 @@ real & 450 & 0.894\,$\pm$\,0.000 & 0.857 & 0.82 / 0.85 & 246 & 450 & (1) \\
 real & 950 & 0.905\,$\pm$\,0.003 & 0.872 & 0.84 / 0.88 & 175 & 950 & (1) \\
 real & 1950 & 0.912\,$\pm$\,0.003 & 0.881 & 0.88 / 0.89 & 102 & 1950 & (1) \\
 \midrule
-LLM zero & 50 & 0.801\,$\pm$\,0.012 & 0.735 & 0.57 / 0.71 & 968 & 37 & 0.74 \\
-LLM zero & 150 & 0.826\,$\pm$\,0.017 & 0.770 & 0.68 / 0.70 & 798 & 65 & 0.43 \\
-LLM zero & 450 & 0.816\,$\pm$\,0.010 & 0.757 & 0.61 / 0.73 & 879 & 49 & 0.11 \\
-LLM zero & 500 & 0.830\,$\pm$\,0.015 & 0.778 & 0.69 / 0.71 & 742 & 74 & 0.15 \\
-LLM zero & 950 & 0.823\,$\pm$\,0.017 & 0.765 & 0.61 / 0.75 & 798 & 58 & 0.06 \\
-LLM zero & 1000 & 0.808\,$\pm$\,0.018 & 0.747 & 0.58 / 0.72 & 941 & 42 & 0.04 \\
+Qwen zero & 50 & 0.801\,$\pm$\,0.012 & 0.735 & 0.57 / 0.71 & 968 & 37 & 0.74 \\
+Qwen zero & 150 & 0.826\,$\pm$\,0.017 & 0.770 & 0.68 / 0.70 & 798 & 65 & 0.43 \\
+Qwen zero & 450 & 0.816\,$\pm$\,0.010 & 0.757 & 0.61 / 0.73 & 879 & 49 & 0.11 \\
+Qwen zero & 500 & 0.830\,$\pm$\,0.015 & 0.778 & 0.69 / 0.71 & 742 & 74 & 0.15 \\
+Qwen zero & 950 & 0.823\,$\pm$\,0.017 & 0.765 & 0.61 / 0.75 & 798 & 58 & 0.06 \\
+Qwen zero & 1000 & 0.808\,$\pm$\,0.018 & 0.747 & 0.58 / 0.72 & 941 & 42 & 0.04 \\
 \midrule
-LLM few & 50 & 0.809\,$\pm$\,0.012 & 0.745 & 0.59 / 0.72 & 906 & 43 & 0.85 \\
-LLM few & 150 & 0.823\,$\pm$\,0.011 & 0.766 & 0.65 / 0.71 & 822 & 59 & 0.39 \\
-LLM few & 450 & 0.833\,$\pm$\,0.004 & 0.780 & 0.69 / 0.72 & 742 & 79 & 0.18 \\
-LLM few & 500 & 0.844\,$\pm$\,0.000 & 0.794 & 0.72 / 0.74 & 628 & 107 & 0.21 \\
-LLM few & 950 & 0.825\,$\pm$\,0.027 & 0.772 & 0.69 / 0.70 & 737 & 62 & 0.07 \\
-LLM few & 1000 & 0.824\,$\pm$\,0.005 & 0.767 & 0.64 / 0.72 & 822 & 60 & 0.06 \\
+Qwen few & 50 & 0.809\,$\pm$\,0.012 & 0.745 & 0.59 / 0.72 & 906 & 43 & 0.85 \\
+Qwen few & 150 & 0.823\,$\pm$\,0.011 & 0.766 & 0.65 / 0.71 & 822 & 59 & 0.39 \\
+Qwen few & 450 & 0.833\,$\pm$\,0.004 & 0.780 & 0.69 / 0.72 & 742 & 79 & 0.18 \\
+Qwen few & 500 & 0.844\,$\pm$\,0.000 & 0.794 & 0.72 / 0.74 & 628 & 107 & 0.21 \\
+Qwen few & 950 & 0.825\,$\pm$\,0.027 & 0.772 & 0.69 / 0.70 & 737 & 62 & 0.07 \\
+Qwen few & 1000 & 0.824\,$\pm$\,0.005 & 0.767 & 0.64 / 0.72 & 822 & 60 & 0.06 \\
 \midrule
 Llama zero & 50 & 0.805\,$\pm$\,0.010 & 0.740 & 0.57 / 0.72 & 942 & 40 & 0.80 \\
 Llama zero & 450 & 0.821\,$\pm$\,0.009 & 0.765 & 0.63 / 0.72 & 849 & 56 & 0.12 \\
