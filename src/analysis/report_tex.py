@@ -72,7 +72,7 @@ Extra data & $n$ & F1 & rate & F1 & F1 & rate \\
         r = f"real_{n}"
         L.append(f"real & {n} & {f1(D,r)} & (1) & {f1(B,r)} & {f1(T,r)} & (1) \\\\")
     for meth, lab in [("oversample", "oversample"), ("eda", "EDA"), ("backtranslate", "back-transl."),
-                      ("llm_zeroshot", "LLM zero-shot"), ("llm_fewshot", "LLM few-shot")]:
+                      ("llm_zeroshot", "Qwen3 zero-shot"), ("llm_fewshot", "Qwen3 few-shot")]:
         L.append(r"\midrule")
         for n in (50, 450):
             r = f"{meth}_{n}"
@@ -241,7 +241,7 @@ def tab_ft0():
 Extra data & 50 & 150 & 450 & 50 & 150 & 450 & 450 \\
 \midrule"""]
     for meth, lab in [("oversample", "oversample"), ("eda", "EDA"), ("backtranslate", "back-transl."),
-                      ("llm_zeroshot", "LLM zero-shot"), ("llm_fewshot", "LLM few-shot")]:
+                      ("llm_zeroshot", "Qwen3 zero-shot"), ("llm_fewshot", "Qwen3 few-shot")]:
         f = [f1(G, f"{meth}_{n}") for n in (50, 150, 450)]
         r = [fmt_rate(rate(G, R, f"{meth}_{n}")) for n in (50, 150, 450)]
         d = 100 * (G[f"{meth}_450"]["macro_f1"] - G["oversample_450"]["macro_f1"])
