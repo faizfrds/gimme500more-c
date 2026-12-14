@@ -72,7 +72,8 @@ Extra data & $n$ & F1 & rate & F1 & F1 & rate \\
         r = f"real_{n}"
         L.append(f"real & {n} & {f1(D,r)} & (1) & {f1(B,r)} & {f1(T,r)} & (1) \\\\")
     for meth, lab in [("oversample", "oversample"), ("eda", "EDA"), ("backtranslate", "back-transl."),
-                      ("llm_zeroshot", "Qwen3 zero-shot"), ("llm_fewshot", "Qwen3 few-shot")]:
+                      ("llm_zeroshot", "Qwen3 zero-shot"), ("llm_fewshot", "Qwen3 few-shot"),
+                      ("llm_zeroshot_llama3", "Llama 3 zero-shot"), ("llm_fewshot_llama3", "Llama 3 few-shot")]:
         L.append(r"\midrule")
         for n in (50, 450):
             r = f"{meth}_{n}"
